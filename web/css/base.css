@@ -158,23 +158,31 @@ body:not([data-view="song"]) :is(#song-topbar, #song-page, .seek, #song-toolbar,
   padding: 0 var(--page-pad) 40px;
 }
 
-#search-box {
+/* Search box and songbook pills share one panel stuck under the top bar */
+#search-panel {
   position: sticky;
   top: calc(var(--topbar-height) + 4px); /* room for the focus outline, which would be clipped by the top bar */
   z-index: 4;
+  margin-top: 14px;
 
+  border-radius: var(--radius);
+  background: var(--field);
+  box-shadow: 0 -8px 0 var(--bg), 0 8px 0 var(--bg); /* hides the list scrolling past */
+}
+
+#search-panel:has(#search-input:focus) {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+#search-box {
   display: flex;
   align-items: center;
   gap: 10px;
   height: var(--tap);
-  margin-top: 14px;
   padding: 0 8px 0 14px;
   box-sizing: border-box;
-
-  border-radius: var(--radius);
-  background: var(--field);
   color: var(--comment);
-  box-shadow: 0 -8px 0 var(--bg), 0 8px 0 var(--bg); /* hides the list scrolling past */
 }
 
 #search-input {
@@ -195,26 +203,16 @@ body:not([data-view="song"]) :is(#song-topbar, #song-page, .seek, #song-toolbar,
   display: none;
 }
 
-#search-box:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 0;
-}
-
-/* Songbook pills: one row stuck under the search box, scrolls sideways when it does not fit */
+/* Songbook pills: one row in the panel under the search box, scrolls sideways when it does not fit */
 #source-filter {
-  position: sticky;
-  top: calc(var(--topbar-height) + 4px + var(--tap) + 8px);
-  z-index: 4;
-
   display: flex;
   gap: 8px;
-  height: 40px;
+  height: 40px; /* keep equal to --filter-space */
   align-items: center;
+  padding: 0 10px 6px;
+  box-sizing: border-box;
   overflow-x: auto;
   scrollbar-width: none;
-
-  background: var(--bg);
-  box-shadow: 0 8px 0 var(--bg); /* hides the list scrolling past */
 }
 
 #source-filter::-webkit-scrollbar {
@@ -223,7 +221,7 @@ body:not([data-view="song"]) :is(#song-topbar, #song-page, .seek, #song-toolbar,
 
 .pill {
   flex: none;
-  height: 30px;
+  height: 28px;
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
