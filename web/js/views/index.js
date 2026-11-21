@@ -1,22 +1,29 @@
 // Song list and search -----------------------------------------------------------
 // Without a query the list has a section per first letter and an A-Z rail to seek
 // through them (press and drag along it, a bubble names the letter until release);
-// while searching it is a flat list of matches.
+// while searching it is a flat list of matches. Songbook pills under the search box narrow
+// both to the songs that have a version in one of the picked sources (none picked: all songs).
 
 import Fuse from "../../vendor/fuse.mjs";
 import { index } from "../data.js";
+import { matchesSources } from "../filter.js";
 import { groupByLetter, railIndexAt } from "../letters.js";
 import { goToSong, songHref } from "../router.js";
+import * as settings from "../settings.js";
 
 const list = document.getElementById("song-list");
 const rail = document.getElementById("letter-rail");
 const bubble = document.getElementById("letter-bubble");
 const searchInput = document.getElementById("search-input");
 const searchCount = document.getElementById("search-count");
+const sourceFilter = document.getElementById("source-filter");
 
 const STICKY_OFFSET = 130; // a section counts as current once it reaches the bars stuck to the top
+const FILTER_HEIGHT = 40; // the pill row adds to the stuck bars; keep equal to --filter-space in base.css
 
 let fuse = null;
+let selectedSources = []; // source ids of the pressed pills
+let filteredSongs = []; // songs the pills let through, the set searched and listed
 let shownSongs = [];
 let headers = []; // section header elements, parallel to the rail's buttons
 let seeking = null; // index of the letter the reader holds the rail on; null when not seeking
@@ -92,7 +99,7 @@ function renderMatches(songs) {
 
 function renderList() {
     const query = searchInput.value.trim();
-    shownSongs = query ? fuse.search(query).map((result) => result.item) : index.songs;
+    shownSongs = query ? fuse.search(query).map((result) => result.item) : filteredSongs;
     searchCount.textContent = shownSongs.length;
 
     if (query) {
@@ -107,11 +114,12 @@ function renderList() {
 export function markCurrentLetter() {
     if (!headers.length || !headers[0].offsetParent) return; // not on screen: nothing to measure
     let current = 0;
+    const offset = STICKY_OFFSET + (sourceFilter.classList.contains("hidden") ? 0 : FILTER_HEIGHT);
     if (seeking !== null) {
         current = seeking; // the last sections cannot always reach the top, so trust the finger
     } else {
         headers.forEach((header, position) => {
-            if (header.getBoundingClientRect().top <= STICKY_OFFSET) current = position;
+            if (header.getBoundingClientRect().top <= offset) current = position;
         });
     }
     [...rail.children].forEach((button, position) => {
@@ -167,13 +175,53 @@ function resetSearch() {
     renderList();
 }
 
-export function setupIndex() {
-    fuse = new Fuse(index.songs, {
+/** Narrows the list (and what search looks through) to the songs of the picked sources. */
+function applySourceFilter() {
+    filteredSongs = index.songs.filter((song) => matchesSources(song, selectedSources));
+    fuse = new Fuse(filteredSongs, {
         keys: ["title", "artist"],
         threshold: 0.35,
         ignoreLocation: true,
         ignoreDiacritics: true,
     });
+}
+
+function setupSourceFilter() {
+    const sourceIds = Object.keys(index.sources);
+    // A source dropped from the config since the last visit must not leave the list empty
+    selectedSources = settings.getSources().filter((id) => sourceIds.includes(id));
+
+    const shown = sourceIds.length > 1;
+    sourceFilter.classList.toggle("hidden", !shown);
+    document.body.classList.toggle("has-source-filter", shown);
+    if (!shown) {
+        selectedSources = [];
+        return;
+    }
+
+    sourceFilter.replaceChildren(...sourceIds.map((id) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "pill";
+        pill.textContent = index.sources[id].label;
+        pill.setAttribute("aria-pressed", String(selectedSources.includes(id)));
+        pill.addEventListener("click", () => {
+            const pressed = !selectedSources.includes(id);
+            // Keep the config order, so the selection reads the same however it was clicked
+            selectedSources = sourceIds.filter((other) => other === id ? pressed : selectedSources.includes(other));
+            pill.setAttribute("aria-pressed", String(pressed));
+            settings.setSources(selectedSources);
+            applySourceFilter();
+            renderList();
+            window.scrollTo(0, 0); // the old scroll place means nothing in the new list
+        });
+        return pill;
+    }));
+}
+
+export function setupIndex() {
+    setupSourceFilter();
+    applySourceFilter();
     renderList();
     setupRailSeek();
 

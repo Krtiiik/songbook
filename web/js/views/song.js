@@ -12,6 +12,7 @@ import * as settings from "../settings.js";
 import { dragOffset, isSwipe, lockAxis } from "../swipe.js";
 import { transposeChord } from "../transpose.js";
 import { sourceInitial, stackOrder } from "../versions.js";
+import { pickVersion } from "../filter.js";
 
 const page = document.getElementById("song-page");
 const content = document.getElementById("song-content");
@@ -52,8 +53,10 @@ export async function showSong(songId, versionId) {
     }
     if (token !== renderToken) return; // a newer navigation won
 
-    const preferred = versionId ?? settings.getVersion(songId);
-    const version = song.versions.find((v) => v.id === preferred) ?? song.versions[0];
+    // A version named in the link always opens; otherwise the index's songbook filter has a say
+    const version = versionId
+        ? pickVersion(song.versions, versionId, [])
+        : pickVersion(song.versions, settings.getVersion(songId), settings.getSources());
     current = { id: songId, versionId: version.id };
 
     title.textContent = version.title;

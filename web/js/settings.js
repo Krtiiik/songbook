@@ -62,3 +62,7 @@ export const setColumns = (columns) => write("columns", columns);
 // The version (source) last picked for a song
 export const getVersion = (songId) => read(`version:${songId}`);
 export const setVersion = (songId, versionId) => write(`version:${songId}`, versionId);
+
+// Sources (songbooks) the index list is narrowed to; empty = every song
+export const getSources = () => read("sources", []);
+export const setSources = (sourceIds) => write("sources", sourceIds);
