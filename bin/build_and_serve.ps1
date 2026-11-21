@@ -17,6 +17,5 @@ if ($buildProc.ExitCode -ne 0) {
 }
 
 # Serve
-$serveDir = Join-Path $projectRoot "dist"
-Write-Host "Serving $serveDir at http://localhost:$Port ..."
-Start-Process -FilePath uv -ArgumentList @("run", "--project", $projectRoot, "python", "-m", "http.server", "$Port") -WorkingDirectory $serveDir -NoNewWindow -Wait
+$serveScript = Join-Path (Join-Path $projectRoot "bin") "serve.py"
+Start-Process -FilePath uv -ArgumentList @("run", $serveScript, "--port", "$Port") -WorkingDirectory $projectRoot -NoNewWindow -Wait
