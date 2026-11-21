@@ -27,3 +27,9 @@ id = "jradl"
 label = "JRadl"
 scraper = "jradl"
 url = "https://zpevnik.jradl.cz"
+
+[[sources]]
+id = "marian"
+label = "Marian"
+scraper = "marian"
+url = "https://zpevnik.poljak.org"

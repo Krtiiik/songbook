@@ -7,7 +7,8 @@
 # Songbook
 
 My collection of song lyrics with guitar chords, together with songs from
-online songbooks ([JRadl](https://zpevnik.jradl.cz), [Bratrův zpěvník](https://bratruvzpevnik.cz)),
+online songbooks ([JRadl](https://zpevnik.jradl.cz), [Bratrův zpěvník](https://bratruvzpevnik.cz),
+[Marian's Epický zpěvník](https://zpevnik.poljak.org)),
 published as a website on GitHub Pages and as a PDF.
 
 When a song is in several songbooks, the website shows it once and lets you
