@@ -12,4 +12,5 @@ merge = [
 
 # Songs that share a title with a different song: they never match automatically.
 separate = [
+    "own:Anděl - Xindl X.cho",
 ]
