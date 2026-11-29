@@ -301,7 +301,7 @@ export function setupSong({ isActive }) {
     const chordsBox = byId("chords-box");
     popover(byId("chords-toggle"), chordsBox, { onOpen: () => renderChordDiagrams(chordsBox, displayedChords()) });
 
-    byId("random-song").addEventListener("click", () => goToSong(getRandom().id, null, { replace: true }));
+    byId("random-song").addEventListener("click", () => goToSong(getRandom(current?.id).id, null, { replace: true }));
     byId("seek-previous").addEventListener("click", () => seek(-1));
     byId("seek-next").addEventListener("click", () => seek(1));
     setupSwipes();

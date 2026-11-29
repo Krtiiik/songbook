@@ -8,7 +8,10 @@ const cache = new Map(); // song id -> Promise of song data
 
 export async function loadIndex() {
     index = await fetch("index.json").then((response) => response.json());
+    positions.clear();
     index.songs.forEach((song, position) => positions.set(song.id, position));
+    upcoming = [];
+    fillUpcoming();
     return index;
 }
 
@@ -28,8 +31,29 @@ export function getPosition(id) {
     return (positions.get(id) ?? 0) + 1;
 }
 
-export function getRandom() {
-    return index.songs[Math.floor(Math.random() * index.songs.length)];
+// Random songs are picked ahead and start loading at once: on the hosted site a song
+// takes a CDN round trip, which a quick run of random clicks would otherwise wait for.
+const RANDOM_AHEAD = 3;
+let upcoming = []; // song ids of the next random picks, already loading
+
+function fillUpcoming() {
+    const count = index.songs.length;
+    while (upcoming.length < Math.min(RANDOM_AHEAD, count)) {
+        const id = index.songs[Math.floor(Math.random() * count)].id;
+        if (upcoming.includes(id)) continue;
+        upcoming.push(id);
+        loadSong(id).catch(() => {});
+    }
+}
+
+/** A random song other than the shown one; the songs for the next calls start loading. */
+export function getRandom(shownId = null) {
+    fillUpcoming();
+    let at = upcoming.findIndex((id) => id !== shownId);
+    if (at < 0) at = 0; // a one-song book
+    const [id] = upcoming.splice(at, 1);
+    fillUpcoming();
+    return getEntry(id);
 }
 
 export function loadSong(id) {
