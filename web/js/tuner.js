@@ -128,13 +128,7 @@ function drawTrace(canvas, runs, now, live) {
     }
     ctx.setLineDash([]);
 
-    ctx.fillStyle = color("--comment");
     ctx.font = `11px ${font}`;
-    ctx.textAlign = "right";
-    ctx.textBaseline = "top";
-    ctx.fillText("výš", width - 2, 2);
-    ctx.textBaseline = "bottom";
-    ctx.fillText("níž", width - 2, height - 2);
 
     // The line of each run: amber, green where it lies in the band
     const path = (run) => {
