@@ -722,10 +722,26 @@ body[data-view="song"]::after {
   overflow-x: auto;
   scroll-padding-inline: 16px;
   scrollbar-width: none;
+
+  /* An edge with chips scrolled past it fades out, so the row reads as scrollable.
+     The mask only uses alpha: black keeps, transparent hides. */
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(to right,
+      transparent, black var(--fade-start),
+      black calc(100% - var(--fade-end)), transparent);
 }
 
 #tuner-instruments::-webkit-scrollbar {
   display: none;
+}
+
+#tuner-instruments.more-before {
+  --fade-start: 48px;
+}
+
+#tuner-instruments.more-after {
+  --fade-end: 48px;
 }
 
 .instrument {

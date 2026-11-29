@@ -195,7 +195,8 @@ function drawTrace(canvas, runs, now, live) {
 
 // Page --------------------------------------------------------------------------
 
-const instrumentChips = document.querySelectorAll("#tuner-instruments .instrument");
+const instrumentRow = document.getElementById("tuner-instruments");
+const instrumentChips = instrumentRow.querySelectorAll(".instrument");
 const note = document.getElementById("tuner-note");
 const cents = document.getElementById("tuner-cents");
 const hint = document.getElementById("tuner-hint");
@@ -306,12 +307,22 @@ export function setupTuner() {
     for (const chip of instrumentChips) {
         chip.addEventListener("click", () => chooseInstrument(chip.dataset.instrument));
     }
+
+    // Fades the edges of the instrument row that have chips hidden past them
+    function showScrollEdges() {
+        const { scrollLeft, scrollWidth, clientWidth } = instrumentRow;
+        instrumentRow.classList.toggle("more-before", scrollLeft > 1);
+        instrumentRow.classList.toggle("more-after", scrollLeft + clientWidth < scrollWidth - 1);
+    }
+    instrumentRow.addEventListener("scroll", showScrollEdges, { passive: true });
+    // Also runs when the page is shown, since a hidden row has no width
+    new ResizeObserver(showScrollEdges).observe(instrumentRow);
     chooseInstrument(instrument);
     update({ listening: false, target: null });
 
     return {
         start: () => {
-            document.querySelector(`#tuner-instruments [aria-pressed="true"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+            instrumentRow.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
             // Draws the empty trace now the page is shown; while listening it keeps drawing
             if (frame === null) frame = requestAnimationFrame(render);
             tuner.start();
