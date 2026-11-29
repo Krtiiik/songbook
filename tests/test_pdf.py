@@ -41,7 +41,8 @@ class ChordDiagramTest(unittest.TestCase):
     def test_czech_and_short_spellings_find_their_diagrams(self):
         for spelling, key in [("G+7", "Gaug7"), ("Gsus", "Gsus4"), ("Cadd2", "Cadd9"),
                               ("Esus4/7", "E7sus4"), ("G7/9", "G9"), ("F#mi7/5b", "F#m7b5"),
-                              ("C7/5b", "C7b5"), ("C7/5+", "Caug7")]:
+                              ("C7/5b", "C7b5"), ("C7/5+", "Caug7"), ("A7+", "Amaj7"), ("Dm7+", "Dmmaj7"),
+                              ("E4", "Esus4"), ("D2", "Dsus2")]:
             self.assertEqual(pdf.chord_diagram(spelling)["frets"], pdf.chord_diagram(key)["frets"], spelling)
 
     def test_rare_chords_from_the_sources_have_diagrams(self):
@@ -50,6 +51,7 @@ class ChordDiagramTest(unittest.TestCase):
         self.assertEqual(pdf.chord_diagram("Em7add11")["frets"], [0, 0, 0, 0, 0, 0])
         self.assertEqual(pdf.chord_diagram("D9sus2")["frets"], [-1, -1, 0, 2, 1, 0])
         self.assertEqual(pdf.chord_diagram("A6sus2")["frets"], [-1, 0, 2, 2, 0, 2])
+        self.assertEqual(pdf.chord_diagram("Am13")["frets"], [-1, 0, 2, 0, 1, 2])
 
     def test_things_that_are_not_chords_have_no_diagram(self):
         self.assertIsNone(pdf.chord_diagram("N.C."))

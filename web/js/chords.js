@@ -14,10 +14,12 @@ async function loadChordDb() {
 }
 
 // Other spellings of suffixes in chords.json; keep in step with bin/pdf.py. Czech songbooks write `maj` alone
-// for maj7, mean the four-note grip by `dim`, and put added notes after a slash (Esus4/7, F#mi7/5b).
+// for maj7, mean the four-note grip by `dim`, write `7+` for maj7 (but `+7` is aug7) and put added notes
+// after a slash (Esus4/7, F#mi7/5b).
 // Minor `mi`/`min` becomes `m` first.
 const SUFFIX_ALIASES = {
-    maj: "maj7", "7maj": "maj7", "+": "aug", "+7": "aug7", dim: "dim7", sus: "sus4", add2: "add9",
+    maj: "maj7", "7maj": "maj7", "7+": "maj7", "m7+": "mmaj7", "+": "aug", "+7": "aug7", dim: "dim7",
+    sus: "sus4", 4: "sus4", 2: "sus2", add2: "add9",
     "sus4/7": "7sus4", "7/9": "9", "m7/5b": "m7b5", "7/5b": "7b5", "7/5+": "aug7",
 };
 const MINOR = /^min?/;
