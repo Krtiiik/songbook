@@ -49,6 +49,11 @@
         <symbol id="i-banjo" viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><circle cx="12" cy="16" r="5.2"/><circle cx="12" cy="16" r="3.4"/><path d="M12 10.8V3.4M10.9 16.8h2.2M12 7.6l-1.4-.4"/><rect x="10.8" y="1" width="2.4" height="2.4" rx=".6"/></g></symbol>
         <symbol id="i-mandolin" viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><path d="M12 10.2c3.2.5 4.5 4 4.3 6.4-.2 2.9-2.1 4.6-4.3 4.6s-4.1-1.7-4.3-4.6c-.2-2.4 1.1-5.9 4.3-6.4Z"/><circle cx="12" cy="14.6" r="1.1"/><path d="M12 10.2V4M10.8 18.4h2.4"/><path d="M10.4 4h3.2l-.4-3h-2.4z"/></g></symbol>
         <symbol id="i-fork" viewBox="0 0 24 24"><path d="M9.5 2.5V9a2.5 2.5 0 0 0 5 0V2.5M12 11.5v6"/><circle cx="12" cy="19.5" r="2"/><path d="M6.2 4.5a4 4 0 0 0 0 5M17.8 4.5a4 4 0 0 1 0 5"/></symbol>
+        <!-- Session mode: broadcast (send to others), crossed out when offline, a check when sent, a note for the leader's song -->
+        <symbol id="i-broadcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></symbol>
+        <symbol id="i-broadcast-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M4 4l16 16"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+        <symbol id="i-follow" viewBox="0 0 24 24"><circle cx="8.5" cy="17.5" r="2.5"/><path d="M11 17.5V4c1.2 2.6 6 3.2 6 7.8"/></symbol>
     </svg>
 
     <!-- Settings: a modal opened from the gear in either top bar ------------------------>
@@ -163,6 +168,16 @@
         <button id="columns-toggle" class="tool hidden" title="Sloupce" aria-label="Sloupce"><svg class="icon" aria-hidden="true"><use href="#i-columns"/></svg><span class="tool-label" aria-hidden="true">Sloupce</span><span id="columns-badge" aria-hidden="true"></span></button>
         <button id="chords-toggle" class="tool" title="Akordy" aria-label="Akordy"><svg class="icon" aria-hidden="true"><use href="#i-chords"/></svg><span class="tool-label" aria-hidden="true">Akordy</span></button>
     </div>
+
+    <!-- Session mode: the master sends the song, a follower jumps back to it; see "Session button" in base.css -->
+    <button id="session-button" class="hidden" data-role="master" data-state="idle" title="Poslat píseň všem v relaci" aria-label="Poslat píseň všem v relaci">
+        <span class="session-face face-send"><svg class="icon" aria-hidden="true"><use href="#i-broadcast"/></svg><span class="tool-label" aria-hidden="true">Poslat</span></span>
+        <span class="session-face face-sent"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="tool-label" aria-hidden="true">Posláno</span></span>
+        <span class="session-face face-failed"><svg class="icon" aria-hidden="true"><use href="#i-broadcast-off"/></svg><span class="tool-label" aria-hidden="true">Znovu</span></span>
+        <span class="session-face face-follow"><svg class="icon" aria-hidden="true"><use href="#i-follow"/></svg><span class="tool-label" aria-hidden="true">Vedoucí</span></span>
+        <span class="session-face face-offline"><svg class="icon" aria-hidden="true"><use href="#i-broadcast-off"/></svg><span class="tool-label" aria-hidden="true">Připojuji</span></span>
+        <span class="session-dot" aria-hidden="true"></span>
+    </button>
 
     <!-- Opens under the top bar, from the version button -->
     <div id="version-box" class="popover slide hidden">

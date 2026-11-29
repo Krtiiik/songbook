@@ -60,7 +60,7 @@ select {
 /* Views: body[data-view] is "index" or "song" ********************************/
 
 body:not([data-view="index"]) :is(#index-header, #index, #letter-rail, #letter-bubble),
-body:not([data-view="song"]) :is(#song-topbar, #song-page, .seek, #song-toolbar, .popover) {
+body:not([data-view="song"]) :is(#song-topbar, #song-page, .seek, #song-toolbar, .popover, #session-button) {
   display: none;
 }
 
@@ -613,6 +613,176 @@ body[data-view="song"]::after {
   text-align: center;
 }
 
+/* Session button: a round button right of the toolbar ************************/
+
+/*
+ * The session logic drives this button only through attributes; it never swaps
+ * icons or text. Contract:
+ *
+ *   class "hidden"   removed while a session runs (shown only in the song view).
+ *   data-role        "master" (sends the song) or "follower" (jumps to it).
+ *   data-state       master:   "idle"    accent circle, tap sends the song to all followers
+ *                              "sending" waves ripple out; also set disabled and aria-busy="true"
+ *                              "sent"    green check, keep ~1.5 s, then back to "idle"
+ *                              "failed"  red ring, tap sends again; back to "idle" after a few s
+ *                    follower: "none"    nothing sent yet: not shown
+ *                              "current" quiet, the follower is on the last sent song
+ *                              "away"    accent circle with a dot, the follower is elsewhere
+ *                              "offline" dashed ring, reconnecting; tap still opens the last song
+ *   title, aria-label  set with each state, for example "Poslat píseň všem v relaci",
+ *                    "Posílám píseň…", "Píseň odeslána", "Píseň se nepodařilo poslat,
+ *                    zkusit znovu", "Na píseň vedoucího", "Na novou píseň vedoucího",
+ *                    "Odpojeno, připojuji se…".
+ */
+
+#session-button {
+  --session-size: 70px; /* the toolbar's height, so both line up */
+  position: fixed;
+  right: calc(24px + env(safe-area-inset-right, 0px));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+
+  box-sizing: border-box;
+  width: var(--session-size);
+  height: var(--session-size);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--comment);
+  box-shadow: var(--shadow);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#session-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+#session-button[data-role="follower"][data-state="none"] {
+  display: none;
+}
+
+/* One face per state; only the matching one shows */
+.session-face {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+#session-button[data-role="master"]:is([data-state="idle"], [data-state="sending"]) .face-send,
+#session-button[data-role="master"][data-state="sent"] .face-sent,
+#session-button[data-role="master"][data-state="failed"] .face-failed,
+#session-button[data-role="follower"]:is([data-state="current"], [data-state="away"]) .face-follow,
+#session-button[data-role="follower"][data-state="offline"] .face-offline {
+  display: flex;
+}
+
+/* Filled accent: the action reaches other people (master) or needs the reader (follower away) */
+#session-button:is([data-role="master"]:is([data-state="idle"], [data-state="sending"]), [data-role="follower"][data-state="away"]) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+#session-button[data-role="master"][data-state="idle"]:hover,
+#session-button[data-role="follower"][data-state="away"]:hover {
+  box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow);
+}
+
+#session-button[data-role="master"][data-state="sending"] {
+  cursor: progress;
+}
+
+#session-button[data-role="master"][data-state="sent"] {
+  background: var(--tune-good);
+  border-color: var(--tune-good);
+  color: var(--bg);
+  animation: session-pop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#session-button[data-role="master"][data-state="failed"] {
+  border: 2px solid var(--tune-bad);
+  color: var(--tune-bad);
+}
+
+#session-button[data-role="follower"][data-state="current"]:hover,
+#session-button[data-role="master"][data-state="failed"]:hover,
+#session-button[data-role="follower"][data-state="offline"]:hover {
+  background: var(--field);
+}
+
+#session-button[data-role="follower"][data-state="offline"] {
+  border: 1.5px dashed var(--comment);
+  box-shadow: none;
+}
+
+/* Waves: a ring that grows out of the button, as the song goes out (or arrives) */
+#session-button::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#session-button[data-role="master"][data-state="sending"]::before {
+  animation: session-wave 1s ease-out infinite;
+}
+
+#session-button[data-role="master"][data-state="sent"]::before {
+  border-color: var(--tune-good);
+  animation: session-wave 600ms ease-out;
+}
+
+#session-button[data-role="follower"][data-state="away"]::before {
+  animation: session-wave 1.2s ease-out 3; /* a few waves to draw the eye, then quiet */
+}
+
+/* "New" dot on the follower button */
+.session-dot {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--listening);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+#session-button[data-role="follower"][data-state="away"] .session-dot {
+  display: block;
+}
+
+@keyframes session-wave {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes session-pop {
+  from {
+    transform: scale(0.88);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
 /* Popovers *******************************************************************/
 
 .popover {
@@ -1130,6 +1300,11 @@ body:has(#settings-dialog[open]) {
   .string {
     transition: none;
   }
+
+  #session-button,
+  #session-button::before {
+    animation: none !important;
+  }
 }
 
 @media (min-width: 960px) {
@@ -1157,5 +1332,21 @@ body:has(#settings-dialog[open]) {
 
   .popover {
     bottom: 96px;
+  }
+
+  /* Smaller and icon only, so it clears the toolbar on a 360px phone; centred on the toolbar's height */
+  #session-button {
+    --session-size: 52px;
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(25px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #session-button .tool-label {
+    display: none;
+  }
+
+  .session-dot {
+    top: 1px;
+    right: 1px;
   }
 }
