@@ -1,0 +1,44 @@
+# Architecture
+
+<!--
+The big picture and the reasons behind it, for Claude.
+Don't list files, classes or signatures: the source shows those.
+Write what a newcomer couldn't work out by reading the code: how the parts fit together,
+why a design was chosen over the obvious alternative, and the constraints that shaped it.
+-->
+
+## Overview
+
+A personal songbook (lyrics with guitar chords, Czech UI) that combines the owner's own ChordPro songs with songs scraped from online songbooks. A Python build gathers all sources, groups versions of the same song, and writes two outputs: a static, installable website for GitHub Pages and a PDF laid out by Typst. The main parts are the scrapers, the song library (loading and matching), the build, the PDF layout, and the browser app.
+
+## Components and flow
+
+1. **Configuration** lists the sources in priority order. A source is either a folder of own songs or a scraper whose output goes to a local cache.
+2. **Scrapers** (one for each online songbook) convert each site's own format (LaTeX source, a JS app's data, a public API) into ChordPro files. The rest of the system sees only ChordPro.
+3. **Library** parses all ChordPro files, groups versions into songs by matching (normalized title), applies overrides (merge, separate), puts the default version first by source priority, sorts songs in Czech order and gives each song a song id.
+4. **Build** renders each version to HTML with chordpro-renderer, writes one small index plus one JSON file per song, and copies the web app next to them. It then passes the default version of each song to the PDF step.
+5. **PDF step**: Python prepares plain data (sections, chord fingerings, letter sections); the Typst template makes all layout decisions.
+6. **Browser app** (plain ES modules) loads the index at start and a song's JSON only when the song opens. The URL hash controls what is shown. Transposition, chord diagrams, tuner and reader preferences run in the browser. A service worker keeps what the reader opened for offline use.
+7. **CI** builds and deploys on every push to `main`. It restores the scrape cache from the last run.
+
+## Design notes
+
+**Songs match on title only, not artist.** Songbooks credit the same song differently (performer or composer, band or singer), so comparing artists caused more wrong splits than it prevented wrong merges. Overrides fix the remaining errors.
+
+**One source cannot give two versions of a song automatically.** Same-titled versions from one source become separate songs; only a merge override joins them, and the version id then gets a number.
+
+**A failed scrape keeps the previous songs.** A scraper writes to a temporary folder that replaces the cache only on success, and CI caches scraped songs between runs. This way a broken or offline site does not fail the build or the deploy.
+
+**Front-end has no build step.** Plain ES modules are served as they are; a single `app.js` was replaced with small modules but no bundler was added. Pure logic (letters, swipe, columns, filter) is kept apart from DOM code so Node tests can run it.
+
+**The URL hash is the single source of truth for navigation.** Every navigation only changes the hash, so per-song state (transposition, chord box) resets for each song, and versions can be linked as `#song/source`. Seeking and version switches replace the history entry so that the back button skips them.
+
+**Song data is split into an index and per-song files.** The list needs only titles and version summaries; the rendered HTML loads on demand. The build only says the song file is "loaded when the song is opened"; a small first load is the likely aim (reason unconfirmed).
+
+**PDF layout lives in Typst, not Python.** Only Typst can measure text, which is necessary to choose one or two columns and to decide page breaks. This replaced the chordpro-renderer PDF. Fonts are committed so that the PDF looks the same in CI as locally.
+
+**Chord lookup is duplicated in Python and JavaScript.** The PDF and the web app both read the same chord database and must parse chord names the same way; a code comment says to keep them in step. No shared implementation exists because one side runs at build time and one in the browser (reason unconfirmed).
+
+**The service worker is network first, with a 4 s timeout.** A new deploy shows at once, and a bad connection at a gig falls back to the saved copy. The PDF is not cached because it is large and not necessary offline.
+
+**The build empties the output folder instead of deleting it.** On Windows a folder that a running server uses as its working directory cannot be removed. A custom local server sets MIME types because Python's server can read `.mjs` as `text/plain` from the Windows registry.
