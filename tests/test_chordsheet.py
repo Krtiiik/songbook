@@ -1,0 +1,98 @@
+"""Tests for the chord sheet helpers. Run with: uv run python -m unittest discover tests -p test_chordsheet.py"""
+
+import html
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "bin"))
+
+import chordsheet
+
+
+def ug_page(content: str, capo: int = 1, tonality: str = "F") -> str:
+    store = {"store": {"page": {"data": {
+        "tab": {"song_name": "Chci Tančit", "artist_name": "Mirai", "tonality_name": tonality},
+        "tab_view": {"meta": {"capo": capo, "tonality": tonality}, "wiki_tab": {"content": content}},
+    }}}}
+    return f'<html><div class="js-store" data-content="{html.escape(json.dumps(store))}"></div></html>'
+
+
+class NormalizeChordTest(unittest.TestCase):
+    def test_czech_h_becomes_b(self):
+        self.assertEqual(chordsheet.normalize_chord("H"), "B")
+        self.assertEqual(chordsheet.normalize_chord("Hmi"), "Bm")
+        self.assertEqual(chordsheet.normalize_chord("H7"), "B7")
+
+    def test_czech_h_in_the_bass_becomes_b(self):
+        self.assertEqual(chordsheet.normalize_chord("G/H"), "G/B")
+
+    def test_bare_number_suffixes_become_sus_chords(self):
+        self.assertEqual(chordsheet.normalize_chord("B4"), "Bsus4")
+        self.assertEqual(chordsheet.normalize_chord("D2"), "Dsus2")
+
+    def test_lookup_aliases_are_written_out(self):
+        self.assertEqual(chordsheet.normalize_chord("Ami"), "Am")
+        self.assertEqual(chordsheet.normalize_chord("Cmaj"), "C")
+        self.assertEqual(chordsheet.normalize_chord("F7maj"), "Fmaj7")
+
+    def test_other_suffixes_stay_as_written(self):
+        self.assertEqual(chordsheet.normalize_chord("Cadd9"), "Cadd9")
+        self.assertEqual(chordsheet.normalize_chord("F#m7"), "F#m7")
+
+    def test_non_chords_are_unchanged(self):
+        self.assertEqual(chordsheet.normalize_chord("N.C."), "N.C.")
+
+    def test_normalized_chords_have_diagrams(self):
+        for name in ["H", "Hmi", "B4", "D2", "G/H", "Ami", "Cmaj"]:
+            self.assertTrue(chordsheet.is_known(chordsheet.normalize_chord(name)), name)
+
+
+class ChordLineTest(unittest.TestCase):
+    def test_a_line_of_chords_is_a_chord_line(self):
+        self.assertTrue(chordsheet.is_chord_line("A   E   B   C#m | B"))
+
+    def test_lyric_words_that_start_with_a_note_are_not_chords(self):
+        self.assertFalse(chordsheet.is_chord_line("Dej si klidně"))
+        self.assertFalse(chordsheet.is_chord_line("Bez"))
+
+
+class InlineChordsTest(unittest.TestCase):
+    def test_chords_go_before_the_syllable_below_them(self):
+        text = "     A              E\nChci tančit zimou i létem,\n"
+        self.assertEqual(chordsheet.inline_chords(text), "Chci [A]tančit zimou i [E]létem,\n")
+
+    def test_chord_past_the_end_of_the_lyric_is_appended(self):
+        text = "B          B4     B\nProjít bez světem\n"
+        self.assertEqual(chordsheet.inline_chords(text), "[B]Projít bez [Bsus4]světem [B]\n")
+
+    def test_blank_lines_and_carriage_returns_between_chords_and_lyric_are_skipped(self):
+        text = "E\r\n\r\nŽivot plyne dál\r\n"
+        self.assertEqual(chordsheet.inline_chords(text), "[E]Život plyne dál\n")
+
+    def test_chord_line_without_a_lyric_stays_a_chord_line(self):
+        text = "[Interlude]\nA   E   H\n\n[Verse]\n"
+        self.assertEqual(chordsheet.inline_chords(text), "[Interlude]\n[A] [E] [B]\n\n[Verse]\n")
+
+
+class UltimateGuitarTest(unittest.TestCase):
+    def test_sheet_text_comes_from_the_page_data(self):
+        page = ug_page("[Chorus]\r\n[tab]     [ch]A[/ch]\r\nChci tančit[/tab]")
+        sheet = chordsheet.ultimate_guitar_sheet(page)
+        self.assertIn("key: F\ncapo: 1\n", sheet)
+        self.assertTrue(sheet.endswith("[Chorus]\n     A\nChci tančit\n"))
+
+    def test_page_without_data_is_an_error(self):
+        with self.assertRaises(ValueError):
+            chordsheet.ultimate_guitar_sheet("<html></html>")
+
+
+class UnknownChordsTest(unittest.TestCase):
+    def test_only_chords_without_a_diagram_are_listed(self):
+        self.assertEqual(chordsheet.unknown_chords("[Am]la [Bsus4]la [Xyz]la [Am]"), [])
+        self.assertEqual(chordsheet.unknown_chords("[Am]la [B4]la [C7b9#11]la [B4]"), ["B4", "C7b9#11"])
+
+
+if __name__ == "__main__":
+    unittest.main()
