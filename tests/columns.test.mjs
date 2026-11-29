@@ -9,10 +9,13 @@ test("phones and small windows get one column", () => {
     assert.equal(maxColumns(900), 1);
 });
 
-test("wider windows fit more columns, up to three", () => {
+test("wider windows fit more columns, up to six", () => {
     assert.equal(maxColumns(1280), 2);
-    assert.equal(maxColumns(1920), 3);
-    assert.equal(maxColumns(5000), 3);
+    assert.equal(maxColumns(1600), 3);
+    assert.equal(maxColumns(1920), 4);
+    assert.equal(maxColumns(2560), 5);
+    assert.equal(maxColumns(3840), 6);
+    assert.equal(maxColumns(8000), 6);
 });
 
 test("a larger text zoom leaves room for fewer columns", () => {

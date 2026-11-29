@@ -3,7 +3,7 @@
 // worked out from the window width, the same numbers as the column width in song.css
 // (21em of the 20px wide-screen song text, 2em gap, scaled by the reader's text zoom).
 
-export const MAX_COLUMNS = 3;
+export const MAX_COLUMNS = 6;
 
 const COLUMN_WIDTH = 420;
 const COLUMN_GAP = 40;
