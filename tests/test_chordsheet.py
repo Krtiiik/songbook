@@ -32,10 +32,35 @@ class NormalizeChordTest(unittest.TestCase):
         self.assertEqual(chordsheet.normalize_chord("B4"), "Bsus4")
         self.assertEqual(chordsheet.normalize_chord("D2"), "Dsus2")
 
-    def test_lookup_aliases_are_written_out(self):
+    def test_site_spellings_become_own_song_spellings(self):
         self.assertEqual(chordsheet.normalize_chord("Ami"), "Am")
-        self.assertEqual(chordsheet.normalize_chord("Cmaj"), "C")
+        self.assertEqual(chordsheet.normalize_chord("Hmi7"), "Bm7")
+        self.assertEqual(chordsheet.normalize_chord("Cmin6"), "Cm6")
+        self.assertEqual(chordsheet.normalize_chord("Cmaj"), "Cmaj7")
         self.assertEqual(chordsheet.normalize_chord("F7maj"), "Fmaj7")
+        self.assertEqual(chordsheet.normalize_chord("Gsus"), "Gsus4")
+        self.assertEqual(chordsheet.normalize_chord("Cadd2"), "Cadd9")
+
+    def test_augmented_is_written_with_a_plus(self):
+        self.assertEqual(chordsheet.normalize_chord("G#aug"), "G#+")
+        self.assertEqual(chordsheet.normalize_chord("Gaug7"), "G+7")
+        self.assertEqual(chordsheet.normalize_chord("C+"), "C+")
+
+    def test_diminished_stays_dim(self):
+        self.assertEqual(chordsheet.normalize_chord("C#dim"), "C#dim")
+        self.assertEqual(chordsheet.normalize_chord("C#°"), "C#dim")
+
+    def test_czech_added_notes_after_a_slash_join_the_suffix(self):
+        self.assertEqual(chordsheet.normalize_chord("Esus4/7"), "E7sus4")
+        self.assertEqual(chordsheet.normalize_chord("Hmi7/5b"), "Bm7b5")
+        self.assertEqual(chordsheet.normalize_chord("G7/9"), "G9")
+
+    def test_czech_b_is_b_flat_when_the_sheet_uses_czech_notes(self):
+        self.assertEqual(chordsheet.normalize_chord("B", czech=True), "Bb")
+        self.assertEqual(chordsheet.normalize_chord("Bmaj7", czech=True), "Bbmaj7")
+        self.assertEqual(chordsheet.normalize_chord("F/B", czech=True), "F/Bb")
+        self.assertEqual(chordsheet.normalize_chord("H", czech=True), "B")
+        self.assertEqual(chordsheet.normalize_chord("B"), "B")
 
     def test_other_suffixes_stay_as_written(self):
         self.assertEqual(chordsheet.normalize_chord("Cadd9"), "Cadd9")
@@ -45,7 +70,7 @@ class NormalizeChordTest(unittest.TestCase):
         self.assertEqual(chordsheet.normalize_chord("N.C."), "N.C.")
 
     def test_normalized_chords_have_diagrams(self):
-        for name in ["H", "Hmi", "B4", "D2", "G/H", "Ami", "Cmaj"]:
+        for name in ["H", "Hmi", "B4", "D2", "G/H", "Ami", "Cmaj", "G#aug", "C#dim", "Esus4/7", "Hmi7/5b"]:
             self.assertTrue(chordsheet.is_known(chordsheet.normalize_chord(name)), name)
 
 
@@ -74,6 +99,26 @@ class InlineChordsTest(unittest.TestCase):
     def test_chord_line_without_a_lyric_stays_a_chord_line(self):
         text = "[Interlude]\nA   E   H\n\n[Verse]\n"
         self.assertEqual(chordsheet.inline_chords(text), "[Interlude]\n[A] [E] [B]\n\n[Verse]\n")
+
+
+class CzechNotationTest(unittest.TestCase):
+    def test_a_sheet_with_h_uses_czech_notes(self):
+        sheet = "G  H\nLa la\nC  B\nLa la\n"
+        self.assertTrue(chordsheet.uses_czech_notes(sheet))
+        self.assertEqual(chordsheet.inline_chords(sheet), "[G]La [B]la\n[C]La [Bb]la\n")
+
+    def test_h_in_the_bass_counts(self):
+        self.assertTrue(chordsheet.uses_czech_notes("D/H\nLa\n"))
+
+    def test_a_sheet_without_h_keeps_b(self):
+        sheet = "E  B\nLa la\n"
+        self.assertFalse(chordsheet.uses_czech_notes(sheet))
+        self.assertEqual(chordsheet.inline_chords(sheet), "[E]La [B]la\n")
+
+    def test_b_that_fits_the_key_only_as_b_flat_is_doubtful(self):
+        self.assertTrue(chordsheet.b_looks_like_czech("[F]la [Dm]la [Gm]la [B]la [C]la [F]"))
+        self.assertFalse(chordsheet.b_looks_like_czech("[E]la [A]la [B]la [C#m]la [E]"))
+        self.assertFalse(chordsheet.b_looks_like_czech("[F]la [Dm]la [Bb]la [C]la"))
 
 
 class UltimateGuitarTest(unittest.TestCase):

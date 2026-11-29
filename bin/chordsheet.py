@@ -21,28 +21,87 @@ import pdf
 
 # Chord names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# Suffix spellings from chord sites, written as the chord database names them. The lookup's own aliases
-# (pdf.SUFFIX_ALIASES) come first; these are the extra ones that only appear when a song is drafted.
-EXTRA_SUFFIX_ALIASES = {"4": "sus4", "2": "sus2", "°": "dim", "mi9": "m9", "mi6": "m6", "min7": "m7", "m7maj": "mmaj7"}
-SUFFIX_ALIASES = pdf.SUFFIX_ALIASES | EXTRA_SUFFIX_ALIASES
+# Suffix spellings from chord sites, written the way own songs spell them: English with `m` for minor
+# (Czech `mi`/`min` become `m` first), `+` for augmented, `dim` (the lookup draws it as dim7), `maj7` in full.
+SUFFIX_SPELLINGS = {
+    "4": "sus4", "2": "sus2", "sus": "sus4", "add2": "add9", "°": "dim",
+    "maj": "maj7", "7maj": "maj7", "m7maj": "mmaj7", "aug": "+", "aug7": "+7",
+    # Czech added notes after a slash
+    "sus4/7": "7sus4", "7/9": "9", "m7/5b": "m7b5", "7/5b": "7b5", "7/5+": "+7",
+}
+MINOR = re.compile(r"^min?")
 # Suffixes are built from these parts only, so that lyric words ("Dej", "Bez") are not taken for chords.
-CHORD = re.compile(r"^([A-H])([#♯b♭]?)((?:maj|min|mi|m|M|sus|add|dim|aug|alt|\d|[#b+°()])*)(?:/([A-H][#♯b♭]?))?$")
+# After the slash comes a bass note or a Czech added note (Esus4/7, Hmi7/5b).
+CHORD = re.compile(
+    r"^([A-H])([#♯b♭]?)((?:maj|min|mi|m|M|sus|add|dim|aug|alt|\d|[#b+°()])*)"
+    r"(?:/([A-H][#♯b♭]?|\d+[#b+]?))?$"
+)
 ACCIDENTAL_SPELLING = {"♯": "#", "♭": "b"}
 
 
-def normalize_note(letter: str, accidental: str) -> str:
-    """The note in English notation: Czech H becomes B, ♯ and ♭ become # and b."""
-    return ("B" if letter == "H" else letter) + ACCIDENTAL_SPELLING.get(accidental, accidental)
+def normalize_note(letter: str, accidental: str, czech: bool = False) -> str:
+    """The note in English notation: H becomes B, ♯ and ♭ become # and b. In Czech notation B is B flat."""
+    accidental = ACCIDENTAL_SPELLING.get(accidental, accidental)
+    if letter == "B" and czech and not accidental:
+        return "Bb"
+    return ("B" if letter == "H" else letter) + accidental
 
 
-def normalize_chord(name: str) -> str:
-    """The chord in the spelling own songs use (Hmi -> Bm, B4 -> Bsus4, D/H -> D/B); other text unchanged."""
+def normalize_chord(name: str, czech: bool = False) -> str:
+    """The chord in the spelling own songs use (Hmi -> Bm, B4 -> Bsus4, D/H -> D/B); other text unchanged.
+
+    With `czech`, the sheet uses Czech note names, so B is B flat (see uses_czech_notes).
+    """
     match = CHORD.match(name)
     if not match:
         return name
-    suffix = SUFFIX_ALIASES.get(match[3], match[3])
-    bass = "/" + normalize_note(match[4][0], match[4][1:]) if match[4] else ""
-    return normalize_note(match[1], match[2]) + suffix + bass
+    suffix, bass = match[3], ""
+    if match[4] and match[4][0].isdigit():
+        suffix += "/" + match[4]
+    elif match[4]:
+        bass = "/" + normalize_note(match[4][0], match[4][1:], czech)
+    suffix = MINOR.sub("m", suffix)
+    suffix = SUFFIX_SPELLINGS.get(suffix, suffix)
+    return normalize_note(match[1], match[2], czech) + suffix + bass
+
+
+# Czech note names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# In Czech notation H is the English B and B is B flat. A sheet that writes H anywhere uses Czech names.
+# A sheet without H is read as English, but its B can still be a Czech B flat (a song in F with no H):
+# b_looks_like_czech finds those for a human to check.
+
+MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11]
+DIATONIC_MINOR = [False, True, True, False, False, True, None]  # the 7th degree is diminished: never matched
+SEMITONES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11, "H": 11}
+CHORD_ROOT = re.compile(r"\[([A-H])([#b]?)(mi?(?!a))?")
+
+
+def uses_czech_notes(text: str) -> bool:
+    """Whether the chord lines (or bracketed chords) of a sheet write H, so its B means B flat."""
+    tokens = [token for line in text.split("\n") if is_chord_line(line) for token in line.split()]
+    tokens += re.findall(r"\[([^\]]+)\]", text)
+    return any(CHORD.match(token) and (token[0] == "H" or "/H" in token) for token in tokens)
+
+
+def key_fit(chords: list[tuple[int, bool]]) -> float:
+    """The share of chords (root semitone, minor) that belong to the best fitting major key or its minor."""
+    best = 0
+    for key in range(12):
+        diatonic = {((key + MAJOR_SCALE[i]) % 12, DIATONIC_MINOR[i]) for i in range(7)}
+        best = max(best, sum(chord in diatonic for chord in chords))
+    return best / len(chords) if chords else 0
+
+
+def b_looks_like_czech(text: str) -> bool:
+    """Whether the bracketed chords fit a key clearly better when their bare B is read as B flat."""
+    english, czech = [], []
+    for letter, accidental, minor in CHORD_ROOT.findall(text):
+        root = (SEMITONES[letter] + {"#": 1, "b": -1}.get(accidental, 0)) % 12
+        english.append((root, bool(minor)))
+        czech.append(((root - 1) % 12 if letter == "B" and not accidental else root, bool(minor)))
+    # Songs that change key or use borrowed chords gain a little either way; on the scraped songs
+    # (all English B) the gain stays below 0.1.
+    return english != czech and key_fit(czech) - key_fit(english) >= 0.1
 
 
 def is_known(name: str) -> bool:
@@ -59,9 +118,9 @@ def is_chord_line(line: str) -> bool:
 # Chords above lyrics -> inline ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
-def place_chords(chord_line: str, lyric: str) -> str:
+def place_chords(chord_line: str, lyric: str, czech: bool = False) -> str:
     """The lyric with each chord put in brackets at the column where it stood above the lyric."""
-    chords = [(m.start(), normalize_chord(m.group())) for m in re.finditer(r"\S+", chord_line) if m.group() != "|"]
+    chords = [(m.start(), normalize_chord(m.group(), czech)) for m in re.finditer(r"\S+", chord_line) if m.group() != "|"]
     text = lyric.ljust(max([len(lyric)] + [column for column, _ in chords]))
     for column, chord in reversed(chords):
         text = text[:column] + f"[{chord}]" + text[column:]
@@ -71,6 +130,7 @@ def place_chords(chord_line: str, lyric: str) -> str:
 def inline_chords(text: str) -> str:
     """Chords-above-lyrics text as inline ChordPro chords; blank lines between chords and lyric are skipped."""
     lines = [line.rstrip() for line in text.replace("\r", "").split("\n")]
+    czech = uses_czech_notes(text)
     out = []
     i = 0
     while i < len(lines):
@@ -83,10 +143,10 @@ def inline_chords(text: str) -> str:
         while j < len(lines) and not lines[j].strip():
             j += 1
         if j < len(lines) and not is_chord_line(lines[j]) and not lines[j].lstrip().startswith(("[", "{")):
-            out.append(place_chords(line, lines[j]))
+            out.append(place_chords(line, lines[j], czech))
             i = j + 1
         else:
-            out.append(place_chords(line, ""))
+            out.append(place_chords(line, "", czech))
             i += 1
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip() + "\n"
 
@@ -144,8 +204,12 @@ def main(args):
         return
     text = args.file.read_text(encoding="utf-8")
     if args.command == "inline":
+        if uses_czech_notes(text):
+            print("Czech note names (the sheet writes H): H written as B, B as Bb", file=sys.stderr)
         text = inline_chords(text)
         print(text, end="")
+    if b_looks_like_czech(text):
+        print("B may be a Czech B flat: the chords fit a key better with Bb; check by ear", file=sys.stderr)
     unknown = unknown_chords(text)
     if unknown:
         print(f"Unknown chords (no diagram): {', '.join(unknown)}", file=sys.stderr)
