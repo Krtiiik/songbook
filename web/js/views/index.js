@@ -5,7 +5,7 @@
 // both to the songs that have a version in one of the picked sources (none picked: all songs).
 
 import Fuse from "../../vendor/fuse.mjs";
-import { index } from "../data.js";
+import { getRandom, index } from "../data.js";
 import { matchesSources } from "../filter.js";
 import { groupByLetter, railIndexAt } from "../letters.js";
 import { goToSong, songHref } from "../router.js";
@@ -241,6 +241,8 @@ export function setupIndex() {
     });
     // Coming back from a song starts a fresh search; the browser's Back button keeps the old one
     document.getElementById("index-link").addEventListener("click", resetSearch);
+    // A new history entry, unlike the song page's button, so Back returns to the list
+    document.getElementById("index-random-song").addEventListener("click", () => goToSong(getRandom().id));
 
     let scheduled = false;
     window.addEventListener("scroll", () => {
