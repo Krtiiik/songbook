@@ -28,6 +28,29 @@ class ChordDiagramTest(unittest.TestCase):
         self.assertEqual(pdf.chord_diagram("H")["frets"], pdf.chord_diagram("B")["frets"])
         self.assertEqual(pdf.chord_diagram("Ami")["frets"], pdf.chord_diagram("Am")["frets"])
 
+    def test_every_mi_and_min_minor_spelling_finds_the_m_diagram(self):
+        for czech, english in [("Ami6", "Am6"), ("Emi9", "Em9"), ("Cmin7", "Cm7"), ("Dmimaj7", "Dmmaj7"), ("Hmi/A", "Bm/A")]:
+            self.assertEqual(pdf.chord_diagram(czech)["frets"], pdf.chord_diagram(english)["frets"], czech)
+
+    def test_maj_alone_is_a_major_seventh_as_in_czech_songbooks(self):
+        self.assertEqual(pdf.chord_diagram("Cmaj")["frets"], pdf.chord_diagram("Cmaj7")["frets"])
+
+    def test_dim_shows_the_four_note_diminished_seventh_grip(self):
+        self.assertEqual(pdf.chord_diagram("C#dim")["frets"], pdf.chord_diagram("C#dim7")["frets"])
+
+    def test_czech_and_short_spellings_find_their_diagrams(self):
+        for spelling, key in [("G+7", "Gaug7"), ("Gsus", "Gsus4"), ("Cadd2", "Cadd9"),
+                              ("Esus4/7", "E7sus4"), ("G7/9", "G9"), ("F#mi7/5b", "F#m7b5"),
+                              ("C7/5b", "C7b5"), ("C7/5+", "Caug7")]:
+            self.assertEqual(pdf.chord_diagram(spelling)["frets"], pdf.chord_diagram(key)["frets"], spelling)
+
+    def test_rare_chords_from_the_sources_have_diagrams(self):
+        cm13 = pdf.chord_diagram("Cm13")  # x35345, drawn from the 3rd fret
+        self.assertEqual((cm13["frets"], cm13["position"]), ([-1, 1, 3, 1, 2, 3], 3))
+        self.assertEqual(pdf.chord_diagram("Em7add11")["frets"], [0, 0, 0, 0, 0, 0])
+        self.assertEqual(pdf.chord_diagram("D9sus2")["frets"], [-1, -1, 0, 2, 1, 0])
+        self.assertEqual(pdf.chord_diagram("A6sus2")["frets"], [-1, 0, 2, 2, 0, 2])
+
     def test_things_that_are_not_chords_have_no_diagram(self):
         self.assertIsNone(pdf.chord_diagram("N.C."))
         self.assertIsNone(pdf.chord_diagram("(2x)"))

@@ -53,6 +53,8 @@ _Avoid_: source filter (code name), tags
 
 **Chord diagram**: A drawing of a guitar fingering for a chord used in a song, taken from the chord database.
 
+**Czech notation**: Note names in which H is the English B and B is B flat. Own songs use English notes; scrapers and the chord sheet helper convert Czech notation to them.
+
 **Transposition**: Moving every chord of a song by a number of semitones while keeping each chord's suffix verbatim and leaving non-chords (N.C., x, repeats) alone.
 
 **Columns**: The reader's choice to flow a song into several columns on a wide screen, limited to as many as fit the window.

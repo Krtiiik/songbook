@@ -13,16 +13,29 @@ async function loadChordDb() {
     return chordDb;
 }
 
-// Other spellings of suffixes in chords.json
-const SUFFIX_ALIASES = { maj: "", mi: "m", min: "m", "+": "aug", "7maj": "maj7", "mi7": "m7" };
+// Other spellings of suffixes in chords.json; keep in step with bin/pdf.py. Czech songbooks write `maj` alone
+// for maj7, mean the four-note grip by `dim`, and put added notes after a slash (Esus4/7, F#mi7/5b).
+// Minor `mi`/`min` becomes `m` first.
+const SUFFIX_ALIASES = {
+    maj: "maj7", "7maj": "maj7", "+": "aug", "+7": "aug7", dim: "dim7", sus: "sus4", add2: "add9",
+    "sus4/7": "7sus4", "7/9": "9", "m7/5b": "m7b5", "7/5b": "7b5", "7/5+": "aug7",
+};
+const MINOR = /^min?/;
 
-function findDiagram(chordName) {
+/** The first chords.json variant for a chord name, or null. */
+export function findDiagram(db, chordName) {
     const chord = parseChord(chordName);
     if (!chord) return null;
 
-    const entry = chordDb[DB_ROOTS[noteSemitone(chord.root)]];
-    const suffix = SUFFIX_ALIASES[chord.suffix] ?? chord.suffix;
-    const bassSemitone = chord.bass === null ? null : noteSemitone(chord.bass);
+    const entry = db[DB_ROOTS[noteSemitone(chord.root)]];
+    let suffix = chord.suffix;
+    let bassSemitone = null;
+    if (chord.bass !== null) {
+        bassSemitone = noteSemitone(chord.bass);
+        if (bassSemitone === null) suffix += "/" + chord.bass; // not a bass note but a Czech added note (Esus4/7)
+    }
+    suffix = suffix.replace(MINOR, "m");
+    suffix = SUFFIX_ALIASES[suffix] ?? suffix;
 
     // Slash chord if there is a diagram for it, the plain chord otherwise
     const candidates = bassSemitone === null ? [suffix] : [`${suffix}/${DB_ROOTS[bassSemitone]}`, suffix];
@@ -34,7 +47,7 @@ function findDiagram(chordName) {
 }
 
 function drawDiagram(container, chordName) {
-    const chord = findDiagram(chordName);
+    const chord = findDiagram(chordDb, chordName);
     if (!chord) {
         container.append(Object.assign(document.createElement("div"), {
             className: "chord-diagram-missing",

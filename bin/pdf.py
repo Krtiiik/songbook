@@ -27,9 +27,15 @@ CHORDS = ROOT / "web" / "chords.json"
 DB_ROOTS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 SEMITONES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11, "H": 11}
 ACCIDENTALS = {"": 0, "#": 1, "♯": 1, "b": -1, "♭": -1}
-SUFFIX_ALIASES = {"maj": "", "mi": "m", "min": "m", "+": "aug", "7maj": "maj7", "mi7": "m7"}
+# Other spellings of suffixes in chords.json. Czech songbooks write `maj` alone for maj7, mean the four-note
+# grip by `dim`, and put added notes after a slash (Esus4/7, F#mi7/5b). Minor `mi`/`min` becomes `m` first.
+SUFFIX_ALIASES = {
+    "maj": "maj7", "7maj": "maj7", "+": "aug", "+7": "aug7", "dim": "dim7", "sus": "sus4", "add2": "add9",
+    "sus4/7": "7sus4", "7/9": "9", "m7/5b": "m7b5", "7/5b": "7b5", "7/5+": "aug7",
+}
 CHORD = re.compile(r"^([A-H])([#♯b♭]?)([^/]*)(?:/(.+))?$")
 NOTE = re.compile(r"^([A-H])([#♯b♭]?)$")
+MINOR = re.compile(r"^min?")
 
 _chord_db: dict | None = None
 
@@ -53,8 +59,13 @@ def chord_diagram(name: str) -> dict | None:
     if not match:
         return None
     root = note_semitone(match[1] + match[2])
-    suffix = SUFFIX_ALIASES.get(match[3], match[3])
-    bass = note_semitone(match[4]) if match[4] else None
+    suffix, bass = match[3], None
+    if match[4] is not None:
+        bass = note_semitone(match[4])
+        if bass is None:  # not a bass note but a Czech added note (Esus4/7)
+            suffix += "/" + match[4]
+    suffix = MINOR.sub("m", suffix)
+    suffix = SUFFIX_ALIASES.get(suffix, suffix)
 
     entry = _chord_db.get(DB_ROOTS[root], {})
     candidates = [suffix] if bass is None else [f"{suffix}/{DB_ROOTS[bass]}", suffix]
