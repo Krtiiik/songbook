@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/song.css">
     <script src="vendor/svguitar.umd.js"></script>
+    <script src="vendor/qrcode.js"></script>
     <script type="module" src="js/main.js"></script>
 </head>
 
@@ -79,6 +80,49 @@
                     <span>Ladička</span>
                     <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
                 </button>
+                <button id="open-session" class="settings-link">
+                    <svg class="icon" aria-hidden="true"><use href="#i-broadcast"/></svg>
+                    <span>Session</span>
+                    <span id="session-summary" class="chip"></span>
+                    <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+                </button>
+            </section>
+
+            <!-- Session: lead (send songs) or follow (open each sent song); see session-ui.js -->
+            <section id="settings-session" class="settings-page hidden">
+                <div id="session-none" class="session-state">
+                    <p class="session-intro">Propoj zařízení: Leader posílá písně a Followeři je hned otevřou.</p>
+                    <button id="session-lead" class="session-action primary"><svg class="icon" aria-hidden="true"><use href="#i-broadcast"/></svg>Lead: nová session</button>
+                    <div class="settings-group">
+                        <label class="settings-label" for="session-code-input">Kód session</label>
+                        <input id="session-code-input" class="session-code-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="KMRT">
+                        <p id="session-code-error" class="session-error hidden">Kód má 4 písmena, například KMRT.</p>
+                        <div class="session-actions">
+                            <button id="session-follow" class="session-action primary"><svg class="icon" aria-hidden="true"><use href="#i-follow"/></svg>Follow</button>
+                            <button id="session-lead-code" class="session-action"><svg class="icon" aria-hidden="true"><use href="#i-broadcast"/></svg>Lead s kódem</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="session-leader" class="session-state hidden">
+                    <div class="settings-label">Leader · kód session</div>
+                    <div class="session-code-big" aria-live="polite"></div>
+                    <div id="session-qr" aria-label="QR kód pro připojení"></div>
+                    <p class="session-intro">Followeři naskenují QR kód fotoaparátem, nebo v Nastavení → Session zadají kód. Písně posíláš tlačítkem vpravo dole.</p>
+                    <div class="session-actions">
+                        <button id="session-renew" class="session-action"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Nový kód</button>
+                        <button class="session-action session-leave"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Opustit</button>
+                    </div>
+                </div>
+
+                <div id="session-follower" class="session-state hidden">
+                    <div class="settings-label">Follower · kód session</div>
+                    <div class="session-code-big"></div>
+                    <p id="session-status" class="session-intro" aria-live="polite"></p>
+                    <div class="session-actions">
+                        <button class="session-action session-leave"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Opustit</button>
+                    </div>
+                </div>
             </section>
 
             <section id="settings-tuner" class="settings-page hidden">
@@ -114,6 +158,7 @@
         </div>
         <h1 id="index-title"></h1>
         <div class="topbar-side topbar-end">
+            <button class="button session-chip hidden" title="Session" aria-label="Session" aria-haspopup="dialog"><svg class="icon icon-leader" aria-hidden="true"><use href="#i-broadcast"/></svg><svg class="icon icon-follower" aria-hidden="true"><use href="#i-follow"/></svg><span class="session-code"></span></button>
             <button id="index-random-song" class="button" title="Náhodná píseň" aria-label="Náhodná píseň"><svg class="icon" aria-hidden="true"><use href="#i-random"/></svg></button>
         </div>
     </header>
@@ -141,6 +186,7 @@
         </div>
         <div id="song-position"></div>
         <div class="topbar-side topbar-end">
+            <button class="button session-chip hidden" title="Session" aria-label="Session" aria-haspopup="dialog"><svg class="icon icon-leader" aria-hidden="true"><use href="#i-broadcast"/></svg><svg class="icon icon-follower" aria-hidden="true"><use href="#i-follow"/></svg><span class="session-code"></span></button>
             <button id="version-toggle" class="button hidden" aria-haspopup="true" aria-expanded="false"><span id="version-stack" aria-hidden="true"></span></button>
             <button id="random-song" class="button" title="Náhodná píseň" aria-label="Náhodná píseň"><svg class="icon" aria-hidden="true"><use href="#i-random"/></svg></button>
         </div>

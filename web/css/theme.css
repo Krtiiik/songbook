@@ -53,6 +53,10 @@
   --tune-band: rgba(43, 138, 43, 0.14); /* in-tune band of the pitch trace, heard string in tune */
   --tune-grid: #d6cebd;
   --tune-line: var(--accent);
+
+  /* QR code: dark on light in both themes, since some phone cameras cannot read it inverted */
+  --qr-ink: #000000;
+  --qr-paper: #ffffff;
 }
 
 :root[data-theme="dark"] {

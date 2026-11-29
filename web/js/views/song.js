@@ -35,6 +35,18 @@ const SWIPE_WAIT_MS = 2000; // a swipe whose navigation never rendered (back to 
 
 // Rendering ------------------------------------------------------------------------
 
+/** The song and version shown last, as `{ id, versionId }`, or null before the first song. */
+export function shownSong() {
+    return current;
+}
+
+const shownListeners = new Set();
+
+/** Calls `listener` each time a song has been shown (its version is known only then). */
+export function onSongShown(listener) {
+    shownListeners.add(listener);
+}
+
 export async function showSong(songId, versionId) {
     const token = ++renderToken;
     const entry = getEntry(songId);
@@ -58,6 +70,7 @@ export async function showSong(songId, versionId) {
         ? pickVersion(song.versions, versionId, [])
         : pickVersion(song.versions, settings.getVersion(songId), settings.getSources());
     current = { id: songId, versionId: version.id };
+    for (const listener of shownListeners) listener();
 
     title.textContent = version.title;
     artist.textContent = version.artist ?? entry.artist ?? "";

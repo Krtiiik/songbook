@@ -45,6 +45,8 @@ A personal songbook (lyrics with guitar chords, Czech UI) that combines the owne
 
 **Chord lookup is duplicated in Python and JavaScript.** The PDF and the web app both read the same chord database and must parse chord names the same way; a code comment says to keep them in step. No shared implementation exists because one side runs at build time and one in the browser (reason unconfirmed).
 
+**Sessions go through the public ntfy.sh relay.** GitHub Pages serves only static files, so devices cannot reach each other without an outside server. ntfy.sh needs no account, allows any origin (CORS), and keeps the newest message for 12 hours, so a late Follower opens the last sent song. The topic is a fixed prefix plus the session code, and the code is the only secret: anyone who knows it can read and send. Delivery is best effort, so a Follower orders sends itself (relay time, then the sender's clock) and skips the ones it has applied. Sending is manual, and a Leader taps a button. The stream's `since=latest` replays every cached message, so the newest one is polled first and the stream opens after it.
+
 **The service worker is network first, with a 4 s timeout.** A new deploy shows at once, and a bad connection at a gig falls back to the saved copy. The PDF is not cached because it is large and not necessary offline.
 
 **The build empties the output folder instead of deleting it.** On Windows a folder that a running server uses as its working directory cannot be removed. A custom local server sets MIME types because Python's server can read `.mjs` as `text/plain` from the Windows registry.

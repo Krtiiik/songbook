@@ -11,7 +11,9 @@
 //   motion.js     the fade-and-rise when a view or song appears, and a song following a swipe
 //   swipe.js      when a sideways drag counts as a swipe between songs
 //   settings.js   preferences remembered in the browser (theme, zoom, versions)
-//   settings-menu.js  the settings modal opened from the top bars (theme choice, tuner)
+//   settings-menu.js  the settings modal opened from the top bars (theme choice, tuner, session)
+//   session.js    session codes, join links and sent-song messages; relay.js sends them through ntfy.sh
+//   session-ui.js the session button, the code chips and opening the songs a Leader sends
 //   theme.js      what the theme choice (light, dark, system) resolves to
 //   offline.js    registers the service worker that makes the site installable
 
@@ -20,6 +22,7 @@ import { setupOffline } from "./offline.js";
 import { currentRoute, onRouteChange } from "./router.js";
 import { replayEnter } from "./motion.js";
 import * as settings from "./settings.js";
+import { setupSession } from "./session-ui.js";
 import { setupSettingsMenu } from "./settings-menu.js";
 import { setupTuner } from "./tuner.js";
 import { markCurrentLetter, setupIndex } from "./views/index.js";
@@ -53,7 +56,7 @@ async function start() {
 
     setupIndex();
     setupSong({ isActive: () => view === "song" });
-    setupSettingsMenu({ tuner: setupTuner() });
+    setupSettingsMenu({ tuner: setupTuner(), session: setupSession() });
     setupOffline();
 
     onRouteChange(route);

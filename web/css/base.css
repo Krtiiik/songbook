@@ -622,6 +622,7 @@ body[data-view="song"]::after {
  *   class "hidden"   removed while a session runs (shown only in the song view).
  *   data-role        "leader" (sends the song) or "follower" (jumps to it).
  *   data-state       leader:   "idle"    accent circle, tap sends the song to all followers
+ *                              "current" quiet, the shown song is the one sent last; tap sends it again
  *                              "sending" waves ripple out; also set disabled and aria-busy="true"
  *                              "sent"    green check, keep ~1.5 s, then back to "idle"
  *                              "failed"  red ring, tap sends again; back to "idle" after a few s
@@ -673,7 +674,7 @@ body[data-view="song"]::after {
   gap: 3px;
 }
 
-#session-button[data-role="leader"]:is([data-state="idle"], [data-state="sending"]) .face-send,
+#session-button[data-role="leader"]:is([data-state="idle"], [data-state="current"], [data-state="sending"]) .face-send,
 #session-button[data-role="leader"][data-state="sent"] .face-sent,
 #session-button[data-role="leader"][data-state="failed"] .face-failed,
 #session-button[data-role="follower"]:is([data-state="current"], [data-state="away"]) .face-follow,
@@ -709,7 +710,7 @@ body[data-view="song"]::after {
   color: var(--tune-bad);
 }
 
-#session-button[data-role="follower"][data-state="current"]:hover,
+#session-button:is([data-role="leader"], [data-role="follower"])[data-state="current"]:hover,
 #session-button[data-role="leader"][data-state="failed"]:hover,
 #session-button[data-role="follower"][data-state="offline"]:hover {
   background: var(--field);
@@ -1203,6 +1204,141 @@ body:has(#settings-dialog[open]) {
   background: var(--accent-soft);
   color: var(--accent-ink);
   font-weight: 600;
+}
+
+/* Session page: start, join or leave a session *********************************/
+
+.settings-link .chip {
+  flex: none;
+}
+
+.session-state {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.session-intro {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--comment);
+}
+
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.session-action {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--field);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.session-action:hover {
+  background: var(--border);
+}
+
+.session-action.primary {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.session-action.primary:hover {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.session-action .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.session-code-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--field);
+  font-family: var(--font-mono);
+  font-size: 24px; /* 16px or more keeps phones from zooming in on focus */
+  letter-spacing: 0.35em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.session-code-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.session-code-input::placeholder {
+  color: var(--border);
+}
+
+.session-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tune-bad);
+}
+
+.session-code-big {
+  font-family: var(--font-mono);
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-align: center;
+  color: var(--accent-ink);
+}
+
+#session-qr {
+  align-self: center;
+  width: min(220px, 70vw);
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--qr-paper);
+  color: var(--qr-ink);
+}
+
+#session-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: currentColor;
+}
+
+/* Session chip: the code in the top bars while a session runs, opens the session page */
+.session-chip {
+  width: auto;
+  gap: 5px;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+}
+
+.session-chip .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.session-chip:not([data-role="leader"]) .icon-leader,
+.session-chip:not([data-role="follower"]) .icon-follower {
+  display: none;
 }
 
 /* Seek buttons (wide screens; phones swipe) **********************************/

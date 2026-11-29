@@ -70,3 +70,15 @@ export const setSources = (sourceIds) => write("sources", sourceIds);
 // Instrument the tuner listens for (a key of INSTRUMENTS in tuning.js)
 export const getInstrument = () => read("instrument", "guitar");
 export const setInstrument = (instrument) => write("instrument", instrument);
+
+// The session this device is in, `{ role, code }` (see session.js), or null
+export const getSession = () => read("session");
+export const setSession = (session) => write("session", session);
+
+// The code this device last led, offered again when it leads the next time
+export const getLeaderCode = () => read("leader-code");
+export const setLeaderCode = (code) => write("leader-code", code);
+
+// The relay id of the last send a Follower opened, so a reload does not open it again
+export const getSeenSend = () => read("seen-send");
+export const setSeenSend = (id) => write("seen-send", id);

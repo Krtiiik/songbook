@@ -65,6 +65,16 @@ _Avoid_: source filter (code name), tags
 
 **Locked string**: A string the reader tapped in the tuner; it stays the target however far off the pitch is, until tapped again.
 
+**Session**: Devices linked so that songs one of them sends open on the others; it lasts on each device until that device leaves it.
+
+**Session code**: Four easy-to-say letters that name a session; people tell it aloud, type it, or scan it as a join link (a QR code of the page with `?session=<code>`).
+
+**Leader**: A device in a session that sends the song it shows with the session button; a session can have several (co-Leaders).
+_Avoid_: master
+
+**Follower**: A device in a session that opens each song a Leader sends, and can jump back to the last sent song after browsing away.
+_Avoid_: listener, slave
+
 **Reader preferences**: Settings and picks (such as the chosen version) remembered only in the reader's own browser.
 
 ## Relationships
