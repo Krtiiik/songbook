@@ -620,8 +620,8 @@ body[data-view="song"]::after {
  * icons or text. Contract:
  *
  *   class "hidden"   removed while a session runs (shown only in the song view).
- *   data-role        "master" (sends the song) or "follower" (jumps to it).
- *   data-state       master:   "idle"    accent circle, tap sends the song to all followers
+ *   data-role        "leader" (sends the song) or "follower" (jumps to it).
+ *   data-state       leader:   "idle"    accent circle, tap sends the song to all followers
  *                              "sending" waves ripple out; also set disabled and aria-busy="true"
  *                              "sent"    green check, keep ~1.5 s, then back to "idle"
  *                              "failed"  red ring, tap sends again; back to "idle" after a few s
@@ -631,7 +631,7 @@ body[data-view="song"]::after {
  *                              "offline" dashed ring, reconnecting; tap still opens the last song
  *   title, aria-label  set with each state, for example "Poslat píseň všem v relaci",
  *                    "Posílám píseň…", "Píseň odeslána", "Píseň se nepodařilo poslat,
- *                    zkusit znovu", "Na píseň vedoucího", "Na novou píseň vedoucího",
+ *                    zkusit znovu", "Na poslanou píseň", "Na novou poslanou píseň",
  *                    "Odpojeno, připojuji se…".
  */
 
@@ -673,44 +673,44 @@ body[data-view="song"]::after {
   gap: 3px;
 }
 
-#session-button[data-role="master"]:is([data-state="idle"], [data-state="sending"]) .face-send,
-#session-button[data-role="master"][data-state="sent"] .face-sent,
-#session-button[data-role="master"][data-state="failed"] .face-failed,
+#session-button[data-role="leader"]:is([data-state="idle"], [data-state="sending"]) .face-send,
+#session-button[data-role="leader"][data-state="sent"] .face-sent,
+#session-button[data-role="leader"][data-state="failed"] .face-failed,
 #session-button[data-role="follower"]:is([data-state="current"], [data-state="away"]) .face-follow,
 #session-button[data-role="follower"][data-state="offline"] .face-offline {
   display: flex;
 }
 
-/* Filled accent: the action reaches other people (master) or needs the reader (follower away) */
-#session-button:is([data-role="master"]:is([data-state="idle"], [data-state="sending"]), [data-role="follower"][data-state="away"]) {
+/* Filled accent: the action reaches other people (leader) or needs the reader (follower away) */
+#session-button:is([data-role="leader"]:is([data-state="idle"], [data-state="sending"]), [data-role="follower"][data-state="away"]) {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--bg);
 }
 
-#session-button[data-role="master"][data-state="idle"]:hover,
+#session-button[data-role="leader"][data-state="idle"]:hover,
 #session-button[data-role="follower"][data-state="away"]:hover {
   box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow);
 }
 
-#session-button[data-role="master"][data-state="sending"] {
+#session-button[data-role="leader"][data-state="sending"] {
   cursor: progress;
 }
 
-#session-button[data-role="master"][data-state="sent"] {
+#session-button[data-role="leader"][data-state="sent"] {
   background: var(--tune-good);
   border-color: var(--tune-good);
   color: var(--bg);
   animation: session-pop 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#session-button[data-role="master"][data-state="failed"] {
+#session-button[data-role="leader"][data-state="failed"] {
   border: 2px solid var(--tune-bad);
   color: var(--tune-bad);
 }
 
 #session-button[data-role="follower"][data-state="current"]:hover,
-#session-button[data-role="master"][data-state="failed"]:hover,
+#session-button[data-role="leader"][data-state="failed"]:hover,
 #session-button[data-role="follower"][data-state="offline"]:hover {
   background: var(--field);
 }
@@ -731,11 +731,11 @@ body[data-view="song"]::after {
   pointer-events: none;
 }
 
-#session-button[data-role="master"][data-state="sending"]::before {
+#session-button[data-role="leader"][data-state="sending"]::before {
   animation: session-wave 1s ease-out infinite;
 }
 
-#session-button[data-role="master"][data-state="sent"]::before {
+#session-button[data-role="leader"][data-state="sent"]::before {
   border-color: var(--tune-good);
   animation: session-wave 600ms ease-out;
 }

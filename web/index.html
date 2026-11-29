@@ -169,12 +169,12 @@
         <button id="chords-toggle" class="tool" title="Akordy" aria-label="Akordy"><svg class="icon" aria-hidden="true"><use href="#i-chords"/></svg><span class="tool-label" aria-hidden="true">Akordy</span></button>
     </div>
 
-    <!-- Session mode: the master sends the song, a follower jumps back to it; see "Session button" in base.css -->
-    <button id="session-button" class="hidden" data-role="master" data-state="idle" title="Poslat píseň všem v relaci" aria-label="Poslat píseň všem v relaci">
+    <!-- Session mode: the Leader sends the song, a follower jumps back to it; see "Session button" in base.css -->
+    <button id="session-button" class="hidden" data-role="leader" data-state="idle" title="Poslat píseň všem v relaci" aria-label="Poslat píseň všem v relaci">
         <span class="session-face face-send"><svg class="icon" aria-hidden="true"><use href="#i-broadcast"/></svg><span class="tool-label" aria-hidden="true">Poslat</span></span>
         <span class="session-face face-sent"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span class="tool-label" aria-hidden="true">Posláno</span></span>
         <span class="session-face face-failed"><svg class="icon" aria-hidden="true"><use href="#i-broadcast-off"/></svg><span class="tool-label" aria-hidden="true">Znovu</span></span>
-        <span class="session-face face-follow"><svg class="icon" aria-hidden="true"><use href="#i-follow"/></svg><span class="tool-label" aria-hidden="true">Vedoucí</span></span>
+        <span class="session-face face-follow"><svg class="icon" aria-hidden="true"><use href="#i-follow"/></svg><span class="tool-label" aria-hidden="true">Leader</span></span>
         <span class="session-face face-offline"><svg class="icon" aria-hidden="true"><use href="#i-broadcast-off"/></svg><span class="tool-label" aria-hidden="true">Připojuji</span></span>
         <span class="session-dot" aria-hidden="true"></span>
     </button>
