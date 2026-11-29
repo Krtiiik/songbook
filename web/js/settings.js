@@ -66,3 +66,7 @@ export const setVersion = (songId, versionId) => write(`version:${songId}`, vers
 // Sources (songbooks) the index list is narrowed to; empty = every song
 export const getSources = () => read("sources", []);
 export const setSources = (sourceIds) => write("sources", sourceIds);
+
+// Instrument the tuner listens for (a key of INSTRUMENTS in tuning.js)
+export const getInstrument = () => read("instrument", "guitar");
+export const setInstrument = (instrument) => write("instrument", instrument);

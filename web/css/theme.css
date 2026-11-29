@@ -47,12 +47,12 @@
   /* Tuner */
   --listening: #b3261e;
   --listening-soft: #f6dcd9;
-  --tune-off: #777;
-  --tune-good: #2e9d2e;
-  --tune-ok: #d99a00;
-  --tune-bad: #d73b3b;
-  --tune-bar: var(--field);
-  --tune-marker: var(--accent);
+  --tune-good: #2b8a2b;
+  --tune-ok: #b07c00;
+  --tune-bad: #c53030;
+  --tune-band: rgba(43, 138, 43, 0.14); /* in-tune band of the pitch trace, heard string in tune */
+  --tune-grid: #d6cebd;
+  --tune-line: var(--accent);
 }
 
 :root[data-theme="dark"] {
@@ -74,8 +74,11 @@
 
   --listening: #ff8a80;
   --listening-soft: #3a1f1c;
-  --tune-good: #4cc24c;
+  --tune-good: #5ccb5c;
   --tune-ok: #f4b400;
+  --tune-bad: #ff7a70;
+  --tune-band: rgba(92, 203, 92, 0.14);
+  --tune-grid: #3a352b;
 
   color-scheme: dark;
 }

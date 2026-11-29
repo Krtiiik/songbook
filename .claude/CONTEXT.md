@@ -61,6 +61,10 @@ _Avoid_: source filter (code name), tags
 
 **Tuner**: The built-in instrument tuner that listens to the microphone and shows the distance to the nearest string or note.
 
+**Pitch trace**: The tuner's graph of the last few seconds of readings around the target, so the reader sees the pitch drift as the string rings.
+
+**Locked string**: A string the reader tapped in the tuner; it stays the target however far off the pitch is, until tapped again.
+
 **Reader preferences**: Settings and picks (such as the chosen version) remembered only in the reader's own browser.
 
 ## Relationships

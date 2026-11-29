@@ -713,89 +713,164 @@ body[data-view="song"]::after {
 
 /* Tuner: a page of the settings modal */
 
-/* Own arrow icon: the native one ignores padding and sits against the right edge */
-.control-select {
-  position: relative;
+/* Instrument chips: a row that scrolls sideways, an icon over each name */
+#tuner-instruments {
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px;
+  padding: 0 16px 2px;
+  overflow-x: auto;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
 }
 
-.control-select select {
-  width: 100%;
-  padding: 10px 42px 10px 14px;
-  border: 0;
+#tuner-instruments::-webkit-scrollbar {
+  display: none;
+}
+
+.instrument {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 76px;
+  height: 64px;
+  padding: 0 8px;
   border-radius: var(--radius);
-  background: var(--field);
-  appearance: none;
-  -webkit-appearance: none;
+  font-size: 12px;
+  color: var(--comment);
 }
 
-.control-select .icon {
-  position: absolute;
-  top: 50%;
-  right: 14px;
-  transform: translateY(-50%);
-  pointer-events: none;
+.instrument .icon {
+  width: 28px;
+  height: 28px;
 }
 
-#tuner-target-note {
-  font-family: var(--font-mono);
-  font-size: 30px;
+.instrument[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
   font-weight: 600;
-  transition: color 0.12s ease-out;
 }
 
-#tuner-target-note.tuned {
+/* Note readout: the target note large, how far off and which way to turn beside it */
+#tuner-readout {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+}
+
+#tuner-note {
+  display: flex;
+  align-items: baseline;
+  font-size: 64px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease-out;
+}
+
+#tuner-note .sharp,
+.string .sharp {
+  align-self: flex-start;
+  font-size: 0.5em;
+  font-weight: 500;
+}
+
+#tuner-note .octave {
+  font-size: 0.4em;
+  font-weight: 500;
+  color: var(--comment);
+}
+
+.string .octave {
+  font-size: 0.65em;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+#tuner-note[data-closeness="good"] {
   color: var(--tune-good);
 }
 
-#tuner-bar {
-  position: relative;
-  width: 100%;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--tune-bar);
+#tuner-offset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding-bottom: 6px;
 }
 
-#tuner-bar-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--tune-off);
-  opacity: 0.35;
-  transition: background-color 0.12s ease;
+#tuner-cents {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-#tuner-bar-fill[data-closeness="good"] {
-  background: var(--tune-good);
-  opacity: 1;
-}
-
-#tuner-bar-fill[data-closeness="ok"] {
-  background: var(--tune-ok);
-  opacity: 1;
-}
-
-#tuner-bar-fill[data-closeness="bad"] {
-  background: var(--tune-bad);
-  opacity: 1;
-}
-
-#tuner-bar-marker {
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 4px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--tune-marker);
-  transform: translateX(-50%);
-  transition: left 0.12s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#tuner-label {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.05em;
+#tuner-hint {
+  font-size: 14px;
   color: var(--comment);
+}
+
+#tuner-hint[data-closeness="good"] {
+  color: var(--tune-good);
+  font-weight: 600;
+}
+
+#tuner-hint[data-closeness="ok"] {
+  color: var(--tune-ok);
+}
+
+#tuner-hint[data-closeness="bad"] {
+  color: var(--tune-bad);
+}
+
+/* Pitch trace: drawn in tuner.js, which reads the --tune-* colours */
+#tuner-trace {
+  display: block;
+  width: 100%;
+  height: 176px;
+  border-radius: var(--radius);
+  background: var(--field);
+}
+
+/* String chips: the heard string lights up, a pressed one is locked */
+#tuner-strings {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 6px;
+}
+
+.string {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  height: var(--tap);
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--field);
+  font-size: 17px;
+  font-weight: 600;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.string.heard {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.string.heard[data-closeness="good"] {
+  background: var(--tune-band);
+  color: var(--tune-good);
+}
+
+.string[aria-pressed="true"] {
+  border-color: var(--accent);
 }
 
 #tuner-status {
@@ -1029,8 +1104,8 @@ body:has(#settings-dialog[open]) {
     transition: none;
   }
 
-  #tuner-bar-marker,
-  #tuner-bar-fill {
+  #tuner-note,
+  .string {
     transition: none;
   }
 }
