@@ -55,6 +55,10 @@ class SongTest(unittest.TestCase):
             "{meta: url https://zpevnik.poljak.org/abc}\n\n{start_of_verse: 1.}\n[E]La\n{end_of_verse}\n",
         )
 
+    def test_h_is_written_as_b(self):
+        song = {"title": "Burlaci", "verses": [{"name": "1.", "lyrics": "[E]La [H]la"}]}
+        self.assertIn("[E]La [B]la", marian.marian_to_chordpro(song, "abc"))
+
 
 if __name__ == "__main__":
     unittest.main()

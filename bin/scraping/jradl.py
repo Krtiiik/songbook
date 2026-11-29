@@ -7,6 +7,8 @@ import shutil
 
 from playwright.sync_api import sync_playwright
 
+import notation
+
 
 JRADL_URL = "https://zpevnik.jradl.cz"
 
@@ -109,6 +111,7 @@ def jradl_to_chordpro(song):
         section_type, section_label = get_section_type(name)
         lyrics = lyrics.replace("\r", "")
         lyrics = re.sub(r"\\h\{[^}]+\} *", "", lyrics)
+        lyrics = notation.split_chords(lyrics)  # [G C G], [Em - Edim B7]
 
         if section_type == SectionType.Chorus and not lyrics:
             section_type = SectionType.ChorusRepeat
@@ -148,7 +151,8 @@ def jradl_to_chordpro(song):
 
         lines.append("")
 
-    return "\n".join(lines).strip() + "\n"
+    # Most songs write English B (a stray H means B too), a few Czech B for B flat
+    return notation.english_notes("\n".join(lines).strip() + "\n")
 
 
 def scrape(output: Path):

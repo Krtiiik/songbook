@@ -11,6 +11,7 @@ import re
 import shutil
 import urllib.request
 
+import notation
 
 MARIAN_URL = "https://zpevnik.poljak.org"
 API_URL = "https://pocket-zpevnik.poljak.org/api/collections/song/records"
@@ -42,22 +43,13 @@ def scrape_songs_data(url: str = API_URL) -> list[dict]:
 
 # Lyrics ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-CHORD_BRACKET = re.compile(r"\[([^\[\]\n]*?)(?:\|[^\[\]\n]*)?\]")
-
-
-def split_chords(match: re.Match) -> str:
-    """[G D] and [Am-G-F] hold several chords: give each its own bracket so they transpose. [X|0.9] drops the scale."""
-    chords = [chord for chord in re.split(r"[\s,\-]+", match.group(1)) if chord]
-    return "".join(f"[{chord}]" for chord in chords)
-
-
 def clean_lyrics(lyrics: str) -> str:
     lyrics = lyrics.replace("\r", "")
     lyrics = re.sub(r"\\v(?:space|skip)\{.*?\}", "", lyrics)
     lyrics = re.sub(r"\\h(?:skip)?\{.*?\}", " ", lyrics)
     lyrics = re.sub(r"^\\v[1-6][ :]\s*", "", lyrics, flags=re.MULTILINE)  # a whole line sung by one voice
     lyrics = re.sub(r"\\v[1-6]\{(.*?)\}", r"\1", lyrics)  # a part sung by one voice
-    lyrics = CHORD_BRACKET.sub(split_chords, lyrics)
+    lyrics = notation.split_chords(lyrics)  # [G D] and [Am-G-F]; [X|0.9] drops the scale
     lines = [re.sub(r"[ \t]+", " ", line).strip() for line in lyrics.split("\n")]
     return "\n".join(lines).strip("\n")
 
@@ -120,7 +112,7 @@ def marian_to_chordpro(song: dict, song_id: str) -> str:
         section = section_to_chordpro(verse.get("name") or "", verse.get("lyrics") or "")
         if section:
             lines += section + [""]
-    return "\n".join(lines).strip() + "\n"
+    return notation.english_notes("\n".join(lines).strip() + "\n")  # some songs write H for B
 
 
 def song_versions(song: dict) -> list[dict]:

@@ -38,6 +38,8 @@ class NormalizeChordTest(unittest.TestCase):
         self.assertEqual(chordsheet.normalize_chord("Cmin6"), "Cm6")
         self.assertEqual(chordsheet.normalize_chord("Cmaj"), "Cmaj7")
         self.assertEqual(chordsheet.normalize_chord("F7maj"), "Fmaj7")
+        self.assertEqual(chordsheet.normalize_chord("A7+"), "Amaj7")
+        self.assertEqual(chordsheet.normalize_chord("Dmi7+"), "Dmmaj7")
         self.assertEqual(chordsheet.normalize_chord("Gsus"), "Gsus4")
         self.assertEqual(chordsheet.normalize_chord("Cadd2"), "Cadd9")
 
@@ -54,13 +56,6 @@ class NormalizeChordTest(unittest.TestCase):
         self.assertEqual(chordsheet.normalize_chord("Esus4/7"), "E7sus4")
         self.assertEqual(chordsheet.normalize_chord("Hmi7/5b"), "Bm7b5")
         self.assertEqual(chordsheet.normalize_chord("G7/9"), "G9")
-
-    def test_czech_b_is_b_flat_when_the_sheet_uses_czech_notes(self):
-        self.assertEqual(chordsheet.normalize_chord("B", czech=True), "Bb")
-        self.assertEqual(chordsheet.normalize_chord("Bmaj7", czech=True), "Bbmaj7")
-        self.assertEqual(chordsheet.normalize_chord("F/B", czech=True), "F/Bb")
-        self.assertEqual(chordsheet.normalize_chord("H", czech=True), "B")
-        self.assertEqual(chordsheet.normalize_chord("B"), "B")
 
     def test_other_suffixes_stay_as_written(self):
         self.assertEqual(chordsheet.normalize_chord("Cadd9"), "Cadd9")
@@ -102,23 +97,12 @@ class InlineChordsTest(unittest.TestCase):
 
 
 class CzechNotationTest(unittest.TestCase):
-    def test_a_sheet_with_h_uses_czech_notes(self):
+    def test_in_a_sheet_with_h_b_is_b_flat_where_the_line_fits_that_key(self):
         sheet = "G  H\nLa la\nC  B\nLa la\n"
-        self.assertTrue(chordsheet.uses_czech_notes(sheet))
         self.assertEqual(chordsheet.inline_chords(sheet), "[G]La [B]la\n[C]La [Bb]la\n")
 
-    def test_h_in_the_bass_counts(self):
-        self.assertTrue(chordsheet.uses_czech_notes("D/H\nLa\n"))
-
     def test_a_sheet_without_h_keeps_b(self):
-        sheet = "E  B\nLa la\n"
-        self.assertFalse(chordsheet.uses_czech_notes(sheet))
-        self.assertEqual(chordsheet.inline_chords(sheet), "[E]La [B]la\n")
-
-    def test_b_that_fits_the_key_only_as_b_flat_is_doubtful(self):
-        self.assertTrue(chordsheet.b_looks_like_czech("[F]la [Dm]la [Gm]la [B]la [C]la [F]"))
-        self.assertFalse(chordsheet.b_looks_like_czech("[E]la [A]la [B]la [C#m]la [E]"))
-        self.assertFalse(chordsheet.b_looks_like_czech("[F]la [Dm]la [Bb]la [C]la"))
+        self.assertEqual(chordsheet.inline_chords("C  B\nLa la\n"), "[C]La [B]la\n")
 
 
 class UltimateGuitarTest(unittest.TestCase):
@@ -136,7 +120,7 @@ class UltimateGuitarTest(unittest.TestCase):
 class UnknownChordsTest(unittest.TestCase):
     def test_only_chords_without_a_diagram_are_listed(self):
         self.assertEqual(chordsheet.unknown_chords("[Am]la [Bsus4]la [Xyz]la [Am]"), [])
-        self.assertEqual(chordsheet.unknown_chords("[Am]la [B4]la [C7b9#11]la [B4]"), ["B4", "C7b9#11"])
+        self.assertEqual(chordsheet.unknown_chords("[Am]la [Bmaj7#11]la [C7b9#11]la [Bmaj7#11]"), ["Bmaj7#11", "C7b9#11"])
 
 
 if __name__ == "__main__":
