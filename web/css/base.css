@@ -713,12 +713,27 @@ body[data-view="song"]::after {
 
 /* Tuner: a page of the settings modal */
 
+/* Own arrow icon: the native one ignores padding and sits against the right edge */
 .control-select {
+  position: relative;
+}
+
+.control-select select {
   width: 100%;
-  padding: 10px 14px;
+  padding: 10px 42px 10px 14px;
   border: 0;
   border-radius: var(--radius);
   background: var(--field);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.control-select .icon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 #tuner-target-note {
