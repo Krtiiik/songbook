@@ -10,8 +10,8 @@ export async function loadIndex() {
     index = await fetch("index.json").then((response) => response.json());
     positions.clear();
     index.songs.forEach((song, position) => positions.set(song.id, position));
-    upcoming = [];
-    fillUpcoming();
+    queue = shuffle(index.songs.map((song) => song.id));
+    prefetchRandom();
     return index;
 }
 
@@ -31,28 +31,33 @@ export function getPosition(id) {
     return (positions.get(id) ?? 0) + 1;
 }
 
-// Random songs are picked ahead and start loading at once: on the hosted site a song
-// takes a CDN round trip, which a quick run of random clicks would otherwise wait for.
+// Random songs come from one shuffled queue, so the random button gives every song once
+// before any song comes again. The next few start loading at once: on the hosted site a
+// song takes a CDN round trip, which a quick run of random clicks would otherwise wait for.
 const RANDOM_AHEAD = 3;
-let upcoming = []; // song ids of the next random picks, already loading
+let queue = []; // song ids the random button has not given yet in this round, the next first
 
-function fillUpcoming() {
-    const count = index.songs.length;
-    while (upcoming.length < Math.min(RANDOM_AHEAD, count)) {
-        const id = index.songs[Math.floor(Math.random() * count)].id;
-        if (upcoming.includes(id)) continue;
-        upcoming.push(id);
-        loadSong(id).catch(() => {});
+function shuffle(ids) {
+    for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
     }
+    return ids;
 }
 
-/** A random song other than the shown one; the songs for the next calls start loading. */
+function prefetchRandom() {
+    for (const id of queue.slice(0, RANDOM_AHEAD)) loadSong(id).catch(() => {});
+}
+
+/** The next song of the shuffled queue, never the shown one; a new round starts when it runs out. */
 export function getRandom(shownId = null) {
-    fillUpcoming();
-    let at = upcoming.findIndex((id) => id !== shownId);
-    if (at < 0) at = 0; // a one-song book
-    const [id] = upcoming.splice(at, 1);
-    fillUpcoming();
+    if (queue[0] === shownId) queue.shift(); // reached another way; giving it would change nothing
+    if (queue.length === 0) {
+        queue = shuffle(index.songs.map((song) => song.id));
+        if (queue.length > 1 && queue[0] === shownId) queue.push(queue.shift());
+    }
+    const id = queue.shift();
+    prefetchRandom();
     return getEntry(id);
 }
 

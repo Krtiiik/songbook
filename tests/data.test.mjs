@@ -33,6 +33,27 @@ test("each random pick leaves the following one loading", () => {
     }
 });
 
+test("random picks give every song once before any song comes again", () => {
+    let shown = null;
+    for (let round = 0; round < 3; round++) {
+        const seen = new Set();
+        for (let i = 0; i < songs.length; i++) {
+            shown = getRandom(shown).id;
+            assert.ok(!seen.has(shown), `${shown} came twice in round ${round}`);
+            seen.add(shown);
+        }
+        assert.equal(seen.size, songs.length);
+    }
+});
+
+test("a new round does not start with the song a round ended on", () => {
+    for (let i = 0; i < 20; i++) {
+        let shown = null;
+        for (let j = 0; j < songs.length; j++) shown = getRandom(shown).id;
+        assert.notEqual(getRandom(shown).id, shown);
+    }
+});
+
 test("a random pick is never the song shown", () => {
     for (let i = 0; i < 50; i++) {
         assert.notEqual(getRandom("song-3").id, "song-3");
