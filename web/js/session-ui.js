@@ -1,12 +1,22 @@
 // Session mode on the page ---------------------------------------------------------------
-// Keeps this device's session (Leader or Follower), connects Followers to the relay and opens
-// each song the Leader sends, and drives the session button of the song view and the code
+// Keeps this device's session (Leader or Follower), connects it to the relay and opens each
+// song a Leader sends (on Followers and on the other Leaders), and drives the session button of the song view and the code
 // chips in the top bars. The settings menu starts, joins and leaves sessions through the
 // object setupSession() returns.
 
 import { publish, subscribe } from "./relay.js";
 import { currentRoute, goToSong, onRouteChange } from "./router.js";
-import { codeFromSearch, encodeSend, isNewerSend, newCode, normalizeCode, parseSession } from "./session.js";
+import {
+    codeFromSearch,
+    decodeSend,
+    encodeSend,
+    isNewerSend,
+    newCode,
+    normalizeCode,
+    parseSession,
+    shouldOpenSend,
+    showsSend,
+} from "./session.js";
 import * as settings from "./settings.js";
 import { onSongShown, shownSong } from "./views/song.js";
 
@@ -33,19 +43,13 @@ const BUTTON_LABELS = {
     },
 };
 
-/** Whether the route shows the sent song (a send without a version matches any version). */
-function showsSend(route, send) {
-    if (!send || route.songId !== send.songId) return false;
-    return !send.versionId || !route.versionId || route.versionId === send.versionId;
-}
-
 /** Starts session mode for the page; returns the controls the settings menu uses. */
 export function setupSession() {
     let session = parseSession(settings.getSession());
-    let status = "offline"; // Follower's relay connection: "connecting", "connected" or "offline"
-    let lastSend = null; // the newest send a Follower got, { id, time, songId, versionId, sent }
+    let status = "offline"; // relay connection: "connecting", "connected" or "offline"
+    let lastSend = null; // the newest send in the session, { id, time, songId, versionId, sent }
+    let ownSent = null; // the sent time of this Leader's last send, to know it when it comes back
     let leaderState = "idle"; // "idle", or "sending", "sent" or "failed" while a send shows
-    let leaderSent = null; // the song this Leader sent last, { songId, versionId }
     let leaderTimer = null;
     let unsubscribe = null;
     const listeners = new Set();
@@ -60,11 +64,9 @@ export function setupSession() {
     function receive(send) {
         if (!isNewerSend(send, lastSend)) return;
         lastSend = send;
-        // A reload replays the newest send: open it only when it was not opened before
-        if (send.id !== settings.getSeenSend()) {
-            settings.setSeenSend(send.id);
-            if (!showsSend(currentRoute(), send)) goToSong(send.songId, send.versionId);
-        }
+        const open = shouldOpenSend(send, { seenId: settings.getSeenSend(), ownSent, route: currentRoute() });
+        settings.setSeenSend(send.id);
+        if (open) goToSong(send.songId, send.versionId);
         changed();
     }
 
@@ -72,7 +74,7 @@ export function setupSession() {
         unsubscribe?.();
         unsubscribe = null;
         lastSend = null;
-        if (session?.role !== "follower") return;
+        if (!session) return;
         unsubscribe = subscribe(session.code, {
             onSend: receive,
             onStatus: (value) => {
@@ -86,9 +88,9 @@ export function setupSession() {
         session = { role, code };
         settings.setSession(session);
         if (role === "leader") settings.setLeaderCode(code);
-        else settings.setSeenSend(null); // a new Follower opens the newest send, even one seen before
+        settings.setSeenSend(null); // joining opens the newest send, even one seen before
         leaderState = "idle";
-        leaderSent = null;
+        ownSent = null;
         connect();
         changed();
     }
@@ -107,8 +109,11 @@ export function setupSession() {
         if (!song || leaderState === "sending") return;
         setLeaderState("sending");
         try {
-            await publish(session.code, encodeSend({ songId: song.id, versionId: song.versionId }));
-            leaderSent = { songId: song.id, versionId: song.versionId };
+            const text = encodeSend({ songId: song.id, versionId: song.versionId });
+            ownSent = decodeSend(text).sent;
+            const { id, time } = await publish(session.code, text);
+            // The relay brings the send back too, but the button should not wait for that
+            receive({ id, time, ...decodeSend(text) });
             setLeaderState("sent", SENT_MS);
         } catch (error) {
             console.error(error);
@@ -129,7 +134,7 @@ export function setupSession() {
     // Quiet while the Leader shows the song sent last, so a new song stands out as not sent yet
     function leaderButtonState() {
         if (leaderState !== "idle") return leaderState;
-        return showsSend(shownRoute(), leaderSent) ? "current" : "idle";
+        return showsSend(shownRoute(), lastSend) ? "current" : "idle";
     }
 
     function followerState() {
@@ -175,7 +180,7 @@ export function setupSession() {
     return {
         /** The current session as `{ role, code }`, or null. */
         get: () => session,
-        /** The Follower's relay connection: "connecting", "connected" or "offline". */
+        /** The relay connection: "connecting", "connected" or "offline". */
         status: () => status,
         /** Leads a session with the code this device led last, or a new one. */
         lead() {

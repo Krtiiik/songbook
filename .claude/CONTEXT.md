@@ -69,7 +69,7 @@ _Avoid_: source filter (code name), tags
 
 **Session code**: Four easy-to-say letters that name a session; people tell it aloud, type it, or scan it as a join link (a QR code of the page with `?session=<code>`).
 
-**Leader**: A device in a session that sends the song it shows with the session button; a session can have several (co-Leaders).
+**Leader**: A device in a session that sends the song it shows with the session button; a session can have several (co-Leaders), and each opens the songs the others send.
 _Avoid_: master
 
 **Follower**: A device in a session that opens each song a Leader sends, and can jump back to the last sent song after browsing away.

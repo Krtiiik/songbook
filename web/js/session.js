@@ -95,6 +95,23 @@ export function parseRelayEvent(data) {
     return send ? { id: event.id, time: event.time, ...send } : null;
 }
 
+/** Whether a route `{ songId, versionId }` shows the sent song; a missing version on either side matches any. */
+export function showsSend(route, send) {
+    if (!send || route.songId !== send.songId) return false;
+    return !send.versionId || !route.versionId || route.versionId === send.versionId;
+}
+
+/**
+ * Whether a newer `send` should open its song on this device. Not when this device opened it
+ * before (`seenId`, the relay id; a reload replays the newest send), when it is this device's
+ * own send coming back (`ownSent`, the sent time of its last send), or when `route` shows it.
+ * Leaders open each other's sends too, so co-Leaders stay on one song.
+ */
+export function shouldOpenSend(send, { seenId, ownSent, route }) {
+    if (send.id === seenId || send.sent === ownSent) return false;
+    return !showsSend(route, send);
+}
+
 /**
  * Whether `send` should replace `last` (the send applied before, or null). The relay's clock
  * orders sends from different Leaders; it counts whole seconds, so within one second the

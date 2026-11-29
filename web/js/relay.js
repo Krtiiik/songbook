@@ -8,10 +8,12 @@ import { parseRelayEvent, topicFor } from "./session.js";
 const SERVER = "https://ntfy.sh";
 const RETRY_DELAY = 3000; // ms before reconnecting after the stream fails
 
-/** Publishes a message text to the session's topic; resolves when the relay has it, rejects otherwise. */
+/** Publishes a message text to the session's topic; resolves with the relay's `{ id, time }`, rejects on failure. */
 export async function publish(code, text) {
     const response = await fetch(`${SERVER}/${topicFor(code)}`, { method: "POST", body: text });
     if (!response.ok) throw new Error(`relay answered ${response.status}`);
+    const { id, time } = await response.json();
+    return { id, time };
 }
 
 /** The newest message on the topic as a parsed relay event, or null when the topic has none. */

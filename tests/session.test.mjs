@@ -15,6 +15,8 @@ import {
     normalizeCode,
     parseRelayEvent,
     parseSession,
+    shouldOpenSend,
+    showsSend,
     topicFor,
 } from "../web/js/session.js";
 
@@ -120,4 +122,35 @@ test("a stored session is kept only with a known role and a valid code", () => {
     assert.equal(parseSession({ role: "boss", code: "KMRT" }), null);
     assert.equal(parseSession({ role: "leader", code: "K" }), null);
     assert.equal(parseSession(null), null);
+});
+
+test("a send opens the song on a device that shows another song", () => {
+    const send = { id: "m2", songId: "holubi-dum", versionId: "own", sent: 7 };
+    assert.equal(shouldOpenSend(send, { seenId: "m1", ownSent: null, route: { songId: "jarnik", versionId: null } }), true);
+});
+
+test("a co-Leader's send opens the song on the other Leader", () => {
+    const send = { id: "m2", songId: "holubi-dum", versionId: "own", sent: 7 };
+    assert.equal(shouldOpenSend(send, { seenId: null, ownSent: 3, route: { songId: "jarnik", versionId: null } }), true);
+});
+
+test("a Leader's own send does not open again when the relay brings it back", () => {
+    const send = { id: "m2", songId: "holubi-dum", versionId: "own", sent: 7 };
+    assert.equal(shouldOpenSend(send, { seenId: null, ownSent: 7, route: { songId: "jarnik", versionId: null } }), false);
+});
+
+test("a send seen before or already shown does not open again", () => {
+    const send = { id: "m2", songId: "holubi-dum", versionId: "own", sent: 7 };
+    assert.equal(shouldOpenSend(send, { seenId: "m2", ownSent: null, route: { songId: "jarnik", versionId: null } }), false);
+    assert.equal(shouldOpenSend(send, { seenId: null, ownSent: null, route: { songId: "holubi-dum", versionId: "own" } }), false);
+});
+
+test("a route shows a send of the same song, in its version or any when either has none", () => {
+    const send = { songId: "a", versionId: "own" };
+    assert.equal(showsSend({ songId: "a", versionId: "own" }, send), true);
+    assert.equal(showsSend({ songId: "a", versionId: null }, send), true);
+    assert.equal(showsSend({ songId: "a", versionId: "marian" }, send), false);
+    assert.equal(showsSend({ songId: "a", versionId: "marian" }, { songId: "a", versionId: null }), true);
+    assert.equal(showsSend({ songId: "b", versionId: null }, send), false);
+    assert.equal(showsSend({ songId: "a", versionId: null }, null), false);
 });
