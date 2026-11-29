@@ -25,6 +25,8 @@ A personal songbook (lyrics with guitar chords, Czech UI) that combines the owne
 
 **Songs match on title only, not artist.** Songbooks credit the same song differently (performer or composer, band or singer), so comparing artists caused more wrong splits than it prevented wrong merges. Overrides fix the remaining errors.
 
+**New own songs are drafted with a Claude skill, not a scraper.** `/new-song` reads 2-3 chord sheets from the web and the scrape cache and merges them into one own song. Chord sites differ in format and quality, and every own song gets a human review, so a per-site scraper would cost more than it saves.
+
 **One source cannot give two versions of a song automatically.** Same-titled versions from one source become separate songs; only a merge override joins them, and the version id then gets a number.
 
 **A failed scrape keeps the previous songs.** A scraper writes to a temporary folder that replaces the cache only on success, and CI caches scraped songs between runs. This way a broken or offline site does not fail the build or the deploy.
