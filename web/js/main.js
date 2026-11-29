@@ -5,6 +5,7 @@
 //   views/        song list (index.js) and song (song.js)
 //   letters.js    letter sections of the list, columns.js how many song columns fit
 //   transpose.js  chord transposition, chords.js chord diagrams, tuner.js tuner
+//   pitch.js      finds the pitch of microphone sound and steadies it for the tuner
 //   versions.js   letters and stacking order of the version button
 //   motion.js     the fade-and-rise when a view or song appears, and a song following a swipe
 //   swipe.js      when a sideways drag counts as a swipe between songs

@@ -1,13 +1,13 @@
 // Tuner ------------------------------------------------------------------------
-// Listens to the microphone, finds the pitch by autocorrelation and shows how far
+// Listens to the microphone, finds a steady pitch (pitch.js) and shows how far
 // it is from the nearest string of the chosen instrument (or nearest note).
+
+import { detectPitch, PitchStabilizer } from "./pitch.js";
 
 const SETTINGS = {
     referenceFrequency: 440,
-    rmsThreshold: 0.01, // quieter input is ignored
-    autocorrelateThreshold: 0.002,
-    fftSize: 2048,
-    analyzeIntervalMs: 66, // ~15 measurements per second
+    fftSize: 4096, // samples; several periods of the lowest bass string
+    analyzeIntervalMs: 50, // 20 measurements per second
 };
 
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
@@ -54,56 +54,11 @@ function closestString(frequency, strings) {
     return best;
 }
 
-function autoCorrelate(buffer, sampleRate) {
-    const size = buffer.length;
-    let sum = 0;
-    for (let i = 0; i < size; i += 1) sum += buffer[i] * buffer[i];
-    if (Math.sqrt(sum / size) < SETTINGS.rmsThreshold) return -1;
-
-    // Trim quiet edges
-    const threshold = SETTINGS.autocorrelateThreshold;
-    let r1 = 0;
-    let r2 = size - 1;
-    for (let i = 0; i < size / 2; i += 1) {
-        if (Math.abs(buffer[i]) < threshold) { r1 = i; break; }
-    }
-    for (let i = 1; i < size / 2; i += 1) {
-        if (Math.abs(buffer[size - i]) < threshold) { r2 = size - i; break; }
-    }
-    const trimmed = buffer.slice(r1, r2);
-    const n = trimmed.length;
-    if (n < 2) return -1;
-
-    const correlation = new Float32Array(n);
-    for (let lag = 0; lag < n; lag += 1) {
-        let value = 0;
-        for (let i = 0; i + lag < n; i += 1) value += trimmed[i] * trimmed[i + lag];
-        correlation[lag] = value;
-    }
-
-    // Skip the initial slope, then take the highest peak
-    let d = 0;
-    while (d < n - 1 && correlation[d] > correlation[d + 1]) d += 1;
-    let bestLag = -1;
-    let bestValue = -Infinity;
-    for (let i = d; i < n; i += 1) {
-        if (correlation[i] > bestValue) { bestValue = correlation[i]; bestLag = i; }
-    }
-    if (bestLag <= 0) return -1;
-
-    // Parabolic interpolation around the peak
-    const x1 = correlation[bestLag - 1] || 0;
-    const x2 = correlation[bestLag];
-    const x3 = correlation[bestLag + 1] || 0;
-    const a = (x1 + x3 - 2 * x2) / 2;
-    const b = (x3 - x1) / 2;
-    return sampleRate / (bestLag + (a ? b / (2 * a) : 0));
-}
-
 class Tuner {
     constructor(onUpdate) {
         this.onUpdate = onUpdate;
         this.strings = STRINGS.guitar;
+        this.stabilizer = new PitchStabilizer();
         this.audio = null;
         // Bumped by stop(), so a start() still waiting for the microphone can tell it was cancelled
         this.generation = 0;
@@ -119,7 +74,10 @@ class Tuner {
         const generation = this.generation;
         this.pending = generation;
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const stream = await navigator.mediaDevices.getUserMedia({
+                // Browser voice processing treats a held note as noise and fades it out
+                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+            });
             if (generation !== this.generation) {
                 // Left the tuner before the reader answered the permission prompt
                 stream.getTracks().forEach((track) => track.stop());
@@ -129,6 +87,7 @@ class Tuner {
             const analyser = context.createAnalyser();
             analyser.fftSize = SETTINGS.fftSize;
             context.createMediaStreamSource(stream).connect(analyser);
+            this.stabilizer.reset();
             this.audio = { stream, context, analyser, buffer: new Float32Array(analyser.fftSize) };
             this.timer = setInterval(() => this.analyze(), SETTINGS.analyzeIntervalMs);
             this.onUpdate({ listening: true });
@@ -152,8 +111,8 @@ class Tuner {
     analyze() {
         const { analyser, buffer, context } = this.audio;
         analyser.getFloatTimeDomainData(buffer);
-        const frequency = autoCorrelate(buffer, context.sampleRate);
-        if (frequency <= 0) {
+        const frequency = this.stabilizer.push(detectPitch(buffer, context.sampleRate), performance.now());
+        if (frequency === null) {
             this.onUpdate({ listening: true });
             return;
         }
