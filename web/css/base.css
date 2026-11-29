@@ -7,6 +7,10 @@
   --filter-space: 0px; /* height the songbook pills add under the search box, when shown */
 }
 
+html {
+  scrollbar-gutter: stable; /* same content width and offset with or without a scrollbar */
+}
+
 body.has-source-filter {
   --filter-space: 40px;
 }
