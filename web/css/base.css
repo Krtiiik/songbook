@@ -848,13 +848,39 @@ body[data-view="song"]::after {
 /* Chord diagrams */
 
 #chords-box {
-  flex-direction: row;
+  width: min(560px, calc(100vw - 2 * var(--gutter)));
+  height: min(60vh, 520px);
+}
+
+/* Guitar or ukulele: the tuner's instrument chips, smaller */
+#chord-instruments {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+
+  .instrument {
+    flex-direction: row;
+    gap: 6px;
+    min-width: 0;
+    height: 34px;
+    padding: 0 12px;
+  }
+
+  .instrument .icon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+#chord-diagrams {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-content: flex-start;
-  width: min(560px, calc(100vw - 2 * var(--gutter)));
-  height: min(60vh, 520px);
-  overflow-y: auto;
+  gap: 8px 0;
 }
 
 .chord-diagram {
@@ -864,7 +890,7 @@ body[data-view="song"]::after {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 2px;
 
   /* Same layout as the PDF diagrams (pdf/songbook.typ); lines and dots follow the theme */
@@ -931,9 +957,22 @@ body[data-view="song"]::after {
   color: var(--chord);
 }
 
-.chord-diagram-note {
+.chord-diagram-note,
+.chord-diagram-count {
   font-size: 11px;
   color: var(--comment);
+}
+
+/* A chord with more shapes is a button: a tap shows the next shape */
+button.chord-diagram {
+  border-radius: var(--radius);
+  padding: 4px 0;
+}
+
+@media (hover: hover) {
+  button.chord-diagram:hover {
+    background: var(--accent-soft);
+  }
 }
 
 /* Tuner: a page of the settings modal */

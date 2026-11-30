@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { deriveSlash, findChord } from "../web/js/chords.js";
+import { deriveSlash, findChord } from "../web/js/chord-library.js";
 
 const db = JSON.parse(readFileSync(new URL("../web/chords.json", import.meta.url), "utf8"));
 const cases = JSON.parse(readFileSync(new URL("./chord_cases.json", import.meta.url), "utf8"));

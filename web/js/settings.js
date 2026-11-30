@@ -71,6 +71,10 @@ export const setSources = (sourceIds) => write("sources", sourceIds);
 export const getInstrument = () => read("instrument", "guitar");
 export const setInstrument = (instrument) => write("instrument", instrument);
 
+// Instrument the chord diagrams are drawn for (an instrument of chords.json)
+export const getChordInstrument = () => read("chord-instrument", "guitar");
+export const setChordInstrument = (instrument) => write("chord-instrument", instrument);
+
 // The session this device is in, `{ role, code }` (see session.js), or null
 export const getSession = () => read("session");
 export const setSession = (session) => write("session", session);

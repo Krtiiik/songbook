@@ -4,7 +4,8 @@
 //   router.js     URL hash <-> what is shown
 //   views/        song list (index.js) and song (song.js)
 //   letters.js    letter sections of the list, columns.js how many song columns fit
-//   transpose.js  chord transposition, chords.js chord diagrams, tuner.js tuner page
+//   transpose.js  chord transposition, chords.js the chord box, tuner.js tuner page
+//   chord-library.js  the shapes of a chord name in chords.json; diagram.js draws one shape
 //   tuning.js     strings, target note and pitch trace history of the tuner
 //   pitch.js      finds the pitch of microphone sound and steadies it for the tuner
 //   versions.js   letters and stacking order of the version button

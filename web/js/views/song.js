@@ -1,6 +1,6 @@
 // Song view ------------------------------------------------------------------------
 
-import { renderChordDiagrams } from "../chords.js";
+import { forgetChosenShapes, renderChordDiagrams, setupChordBox } from "../chords.js";
 import { clampColumns, maxColumns, nextColumns } from "../columns.js";
 import {
     getEntry, getNeighbour, getPosition, getRandom, index, loadSong, prefetchNeighbours, sourceLabel,
@@ -84,6 +84,7 @@ export async function showSong(songId, versionId) {
     window.scrollTo(0, 0);
     closeAll();
     setTranspose(0);
+    forgetChosenShapes();
     enter();
 
     prefetchNeighbours(songId);
@@ -312,7 +313,8 @@ export function setupSong({ isActive }) {
     window.addEventListener("resize", applyColumns);
 
     const chordsBox = byId("chords-box");
-    popover(byId("chords-toggle"), chordsBox, { onOpen: () => renderChordDiagrams(chordsBox, displayedChords()) });
+    popover(byId("chords-toggle"), chordsBox, { onOpen: () => renderChordDiagrams(displayedChords()) });
+    setupChordBox();
 
     byId("random-song").addEventListener("click", () => goToSong(getRandom(current?.id).id, null, { replace: true }));
     byId("seek-previous").addEventListener("click", () => seek(-1));

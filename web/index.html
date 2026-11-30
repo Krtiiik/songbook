@@ -250,7 +250,13 @@
         </div>
     </div>
 
-    <div id="chords-box" class="popover hidden"></div>
+    <div id="chords-box" class="popover hidden">
+        <div id="chord-instruments" role="group" aria-label="Nástroj">
+            <button class="instrument" data-instrument="guitar" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-guitar"/></svg><span>Kytara</span></button>
+            <button class="instrument" data-instrument="ukulele" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-ukulele"/></svg><span>Ukulele</span></button>
+        </div>
+        <div id="chord-diagrams"></div>
+    </div>
 </body>
 
 </html>
