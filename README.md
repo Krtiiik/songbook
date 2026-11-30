@@ -43,6 +43,8 @@ deploys the site (`.github/workflows/static.yml`).
 | `bin/build.py` | scrapes, matches and writes the website data and PDF |
 | `bin/library.py` | loading songs and matching versions of the same song |
 | `bin/pdf.py` | turns the songs into data for the PDF and runs Typst |
+| `chords/` | the chord library: shapes for guitar and ukulele, other spellings of chord names |
+| `bin/chords.py` | builds `web/chords.json` from `chords/` and looks up the shapes of a chord |
 | `pdf/songbook.typ` | the PDF's layout ([Typst](https://typst.app)); `pdf/fonts/` holds IBM Plex, which it uses |
 | `bin/scraping/` | one scraper per online songbook |
 | `web/` | the website: plain HTML, CSS and JavaScript modules, no build step |
@@ -73,6 +75,15 @@ A short song is one column beside its chord diagrams; a longer one is two column
 bottom, and the text shrinks a little before a song is allowed onto a second page. Typst is a Python package
 (installed by `uv sync`), so nothing else is needed. To preview a change, build with `--no-scrape` to get
 only my own songs quickly.
+
+## Chord diagrams
+
+The shapes of each chord are in `chords/guitar.toml` and `chords/ukulele.toml`, one line per chord, e.g.
+`"F" = ["133211 134211", "xx3211 003211"]`: the fret of each string from the lowest (`x` muted, `0` open),
+then the finger on each string. The first shape is the default one, drawn in the PDF; on the website a tap on a
+diagram shows the next one. To change the default, move a shape to the front. After a change, run
+`uv run bin/chords.py` to rebuild `web/chords.json`, and `uv run bin/chords.py check` to find shapes whose notes
+do not fit their chord. The shapes came from [chords-db](https://github.com/tombatossals/chords-db) (MIT).
 
 ## Tests
 

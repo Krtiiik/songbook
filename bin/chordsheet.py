@@ -1,7 +1,7 @@
 """Helpers for the /new-song skill: read web chord sheets and write their chords the way own songs do.
 
 Chord sites put chords on their own line above the lyrics and spell chords in many ways (Czech H, mi, B4).
-Own songs use inline ChordPro chords in the spellings that the chord lookup (bin/pdf.py, web/js/chords.js)
+Own songs use inline ChordPro chords in the spellings that the chord lookup (bin/chords.py, chord-library.js)
 knows, so that every chord gets a diagram. These helpers do the mechanical part; the skill does the merge.
 
     uv run bin/chordsheet.py ug URL        # an Ultimate Guitar sheet as plain text, with key and capo
@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 
 import notation
-import pdf
+import chords
 
 # Chord names ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -58,8 +58,8 @@ def normalize_chord(name: str) -> str:
 
 
 def is_known(name: str) -> bool:
-    """Whether the chord lookup has a diagram for the chord."""
-    return pdf.chord_diagram(name) is not None
+    """Whether the chord library has a guitar shape for the chord."""
+    return chords.lookup(name) is not None
 
 
 def is_chord_line(line: str) -> bool:
