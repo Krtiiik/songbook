@@ -44,7 +44,8 @@ export function popover(button, box, { onOpen = () => {}, onClose = () => {} } =
             }
         },
         toggle: () => (instance.isOpen() ? instance.close() : instance.open()),
-        contains: (target) => box.contains(target) || button.contains(target),
+        // Whether a click went through the box or its button (the click's composedPath)
+        isOnPath: (path) => path.includes(box) || path.includes(button),
     };
 
     button.addEventListener("click", instance.toggle);
@@ -56,8 +57,11 @@ export function closeAll(except = null) {
     popovers.filter((p) => p !== except).forEach((p) => p.close());
 }
 
+// The path is fixed when the click starts, so a click whose element a handler has already replaced (a chord
+// diagram stepping to its next shape) still counts as inside its box
 document.addEventListener("click", (event) => {
-    popovers.filter((p) => !p.contains(event.target)).forEach((p) => p.close());
+    const path = event.composedPath();
+    popovers.filter((p) => !p.isOnPath(path)).forEach((p) => p.close());
 });
 
 document.addEventListener("keydown", (event) => {
