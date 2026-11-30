@@ -905,8 +905,10 @@ body[data-view="song"]::after {
     stroke-width: 1;
   }
 
+  /* The nut: a heavy bar, clearly unlike the thin top line of a shape higher up the neck */
   .nut {
-    stroke-width: 3.5;
+    stroke-width: 6;
+    stroke-linecap: square;
   }
 
   .dot {

@@ -216,8 +216,9 @@
         at(i * sx, ytop, line(start: (0pt, 0pt), end: (0pt, height), stroke: 0.75pt + ink))
       }
       for j in range(5) {
-        let thick = j == 0 and chord.position == 1
-        at(0pt, ytop + j * sy, line(length: width, stroke: (if thick { 2.2pt } else { 0.75pt }) + ink))
+        // The nut is a heavy bar, clearly unlike the thin top line of a shape higher up the neck
+        let nut = j == 0 and chord.position == 1
+        at(0pt, ytop + j * sy, line(length: width, stroke: if nut { (paint: ink, thickness: 3.6pt, cap: "square") } else { 0.75pt + ink }))
       }
       if chord.position > 1 {
         at(width + px(5), ytop + sy * 0.5 - px(5), text(size: px(10), fill: muted)[#chord.position])
