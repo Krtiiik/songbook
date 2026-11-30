@@ -385,7 +385,8 @@
       let col-width = (size.width - column-gap) / 2
 
       let per-row = calc.max(1, calc.floor((size.width - px(70)) / px(90)))
-      let strip = block(width: 100%, stroke: (top: 0.75pt + ink), inset: (top: px(14), bottom: px(4)), grid(
+      // Never split: names and their diagrams would land on different pages
+      let strip = block(breakable: false, width: 100%, stroke: (top: 0.75pt + ink), inset: (top: px(14), bottom: px(4)), grid(
         columns: (px(70), 1fr),
         align: top,
         small-heading[Akordy],
