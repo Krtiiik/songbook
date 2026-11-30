@@ -1,0 +1,22 @@
+{
+    "_": "Chord lookup cases that bin/chords.py and web/js/chords.js must both pass (tests/test_chords.py, tests/chords.test.mjs).",
+    "names": [
+        ["Bb", "Bb"], ["A#", "Bb"], ["B♭", "Bb"], ["H", "B"], ["Hm", "Bm"], ["G#", "G#"], ["Ab", "G#"],
+        ["Ami", "Am"], ["Ami6", "Am6"], ["Emi9", "Em9"], ["Cmin7", "Cm7"], ["Dmimaj7", "Dmmaj7"], ["C-7", "Cm7"],
+        ["Cmaj", "Cmaj7"], ["C7maj", "Cmaj7"], ["A7+", "Amaj7"], ["CM7", "Cmaj7"], ["CΔ", "Cmaj7"], ["CΔ7", "Cmaj7"],
+        ["Dm7+", "Dmmaj7"], ["C#dim", "C#dim7"], ["C°", "Cdim7"], ["Cø", "Cm7b5"], ["Cø7", "Cm7b5"],
+        ["G+", "Gaug"], ["G+7", "Gaug7"], ["Gsus", "Gsus4"], ["E4", "Esus4"], ["D2", "Dsus2"], ["Cadd2", "Cadd9"],
+        ["Esus4/7", "E7sus4"], ["G7/9", "G9"], ["F#mi7/5b", "F#m7b5"], ["C7/5b", "C7b5"], ["C7/5+", "Caug7"],
+        ["Cm13", "Cm13"], ["Em7add11", "Em7add11"], ["D9sus2", "D9sus2"], ["A6sus2", "A6sus2"], ["Am13", "Am13"],
+        ["Hmi/A", "Bm/A"], ["C/E", "C/E"], ["D/H", "D/B"], ["Am7/G", "Am7/G"], ["D7/F#", "D7/F#"]
+    ],
+    "frets": [
+        ["guitar", "Am", [-1, 0, 2, 2, 1, 0], null],
+        ["guitar", "Am7/G", [3, 0, 2, 0, 1, 0], null],
+        ["guitar", "D7/F#", [2, -1, 0, 2, 1, 2], null],
+        ["guitar", "Em7add11", [0, 0, 0, 0, 0, 0], null],
+        ["ukulele", "C", [0, 0, 0, 3], null],
+        ["ukulele", "G/B", [0, 2, 3, 2], "B"]
+    ],
+    "none": ["N.C.", "(2x)", "x", "2x", "rec", "Xm"]
+}

@@ -14,80 +14,33 @@ import typst
 from chordpro import Song
 from chordpro.models import ChordLine, ChorusRef, CommentBox, CommentItalic, CommentLine, Highlight, LyricLine, Verse
 
+import chords
 import library
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "pdf" / "songbook.typ"
 FONTS = ROOT / "pdf" / "fonts"
-CHORDS = ROOT / "web" / "chords.json"
 
 # Chord diagrams ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-# Same lookup as web/js/chords.js and transpose.js: keep them in step.
-DB_ROOTS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-SEMITONES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11, "H": 11}
-ACCIDENTALS = {"": 0, "#": 1, "♯": 1, "b": -1, "♭": -1}
-# Other spellings of suffixes in chords.json. Czech songbooks write `maj` alone for maj7, mean the four-note
-# grip by `dim`, write `7+` for maj7 (but `+7` is aug7) and put added notes after a slash (Esus4/7, F#mi7/5b).
-# Minor `mi`/`min` becomes `m` first.
-SUFFIX_ALIASES = {
-    "maj": "maj7", "7maj": "maj7", "7+": "maj7", "m7+": "mmaj7", "+": "aug", "+7": "aug7", "dim": "dim7",
-    "sus": "sus4", "4": "sus4", "2": "sus2", "add2": "add9",
-    "sus4/7": "7sus4", "7/9": "9", "m7/5b": "m7b5", "7/5b": "7b5", "7/5+": "aug7",
-}
-CHORD = re.compile(r"^([A-H])([#♯b♭]?)([^/]*)(?:/(.+))?$")
-NOTE = re.compile(r"^([A-H])([#♯b♭]?)$")
-MINOR = re.compile(r"^min?")
-
-_chord_db: dict | None = None
-
-
-def note_semitone(note: str) -> int | None:
-    match = NOTE.match(note)
-    return None if not match else (SEMITONES[match[1]] + ACCIDENTALS[match[2]]) % 12
-
-
 def chord_diagram(name: str) -> dict | None:
-    """Fingering of a chord for the PDF, or None when chords.json has none.
+    """The default guitar shape of a chord for the PDF, or None when the chord library has none.
 
-    Frets are listed per string from the low E: -1 muted, 0 open, otherwise the fret (relative to `position`).
-    Barres give string indexes in the same order. The first variant is used, as on the website.
+    Frets are listed per string from the low E: -1 muted, 0 open, otherwise the fret counted from `position`.
+    Barres give string indexes in the same order. `bass` names a bass note the shape leaves out.
     """
-    global _chord_db
-    if _chord_db is None:
-        _chord_db = json.loads(CHORDS.read_text(encoding="utf-8"))
-
-    match = CHORD.match(name.strip())
-    if not match:
+    found = chords.lookup(name)
+    if not found:
         return None
-    root = note_semitone(match[1] + match[2])
-    suffix, bass = match[3], None
-    if match[4] is not None:
-        bass = note_semitone(match[4])
-        if bass is None:  # not a bass note but a Czech added note (Esus4/7)
-            suffix += "/" + match[4]
-    suffix = MINOR.sub("m", suffix)
-    suffix = SUFFIX_ALIASES.get(suffix, suffix)
-
-    entry = _chord_db.get(DB_ROOTS[root], {})
-    candidates = [suffix] if bass is None else [f"{suffix}/{DB_ROOTS[bass]}", suffix]
-    variants = next((entry[key] for key in candidates if entry.get(key)), None)
-    if not variants:
-        return None
-    variant = variants[0]
-
-    frets = [0] * 6  # strings nobody lists are open
-    barres = variant.get("barres", [])
-    for barre in barres:
-        for index in range(6 - barre["fromString"], 6 - barre["toString"] + 1):
-            frets[index] = barre["fret"]
-    for finger in variant["fingers"]:
-        frets[6 - finger[0]] = -1 if finger[1] == "x" else finger[1]
+    shape = found["shapes"][0]
+    position = shape["position"]
+    relative = lambda fret: fret if fret <= 0 else fret - position + 1
     return {
         "name": name,
-        "frets": frets,
-        "barres": [{"fret": b["fret"], "from": 6 - b["fromString"], "to": 6 - b["toString"]} for b in barres],
-        "position": variant.get("position", 1),
+        "frets": [relative(fret) for fret in shape["frets"]],
+        "barres": [{"fret": relative(fret), "from": start, "to": end} for fret, start, end in shape.get("barres", [])],
+        "position": position,
+        "bass": found["bass"],
     }
 
 

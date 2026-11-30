@@ -3,47 +3,38 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { findDiagram } from "../web/js/chords.js";
+import { findChord } from "../web/js/chords.js";
 
 const db = JSON.parse(readFileSync(new URL("../web/chords.json", import.meta.url), "utf8"));
-const title = (name) => findDiagram(db, name)?.title;
+const cases = JSON.parse(readFileSync(new URL("./chord_cases.json", import.meta.url), "utf8"));
 
-test("flat, Czech H and English B spellings find the same diagram", () => {
-    assert.equal(title("Bb"), "A#");
-    assert.equal(title("H"), "B");
-    assert.equal(title("Hm"), "Bm");
+test("spellings find the chord of the library", () => {
+    for (const [spelling, name] of cases.names) assert.equal(findChord(db, spelling)?.name, name, spelling);
 });
 
-test("every mi and min minor spelling finds the m diagram", () => {
-    assert.equal(title("Ami"), "Am");
-    assert.equal(title("Ami6"), "Am6");
-    assert.equal(title("Emi9"), "Em9");
-    assert.equal(title("Cmin7"), "Cm7");
-    assert.equal(title("Dmimaj7"), "Dmmaj7");
-    assert.equal(title("Hmi/A"), "Bm/A");
-});
-
-test("maj alone is a major seventh, as in Czech songbooks", () => {
-    assert.equal(title("Cmaj"), "Cmaj7");
-});
-
-test("dim shows the four-note diminished seventh grip", () => {
-    assert.equal(title("C#dim"), "C#dim7");
-});
-
-test("Czech and short spellings find their diagrams", () => {
-    for (const [spelling, key] of [["G+7", "Gaug7"], ["Gsus", "Gsus4"], ["Cadd2", "Cadd9"],
-        ["Esus4/7", "E7sus4"], ["G7/9", "G9"], ["F#mi7/5b", "F#m7b5"], ["C7/5b", "C7b5"], ["C7/5+", "Caug7"],
-        ["A7+", "Amaj7"], ["Dm7+", "Dmmaj7"], ["E4", "Esus4"], ["D2", "Dsus2"]]) {
-        assert.equal(title(spelling), key, spelling);
+test("default shapes are the same as in the Python lookup", () => {
+    for (const [instrument, name, frets, bass] of cases.frets) {
+        const found = findChord(db, name, instrument);
+        assert.deepEqual([found.shapes[0].frets, found.bass], [frets, bass], `${instrument} ${name}`);
     }
 });
 
-test("rare chords from the sources have diagrams", () => {
-    for (const name of ["Cm13", "Em7add11", "D9sus2", "A6sus2", "Am13"]) assert.equal(title(name), name);
+test("things that are not chords have no shapes", () => {
+    for (const text of cases.none) assert.equal(findChord(db, text), null, text);
 });
 
-test("things that are not chords have no diagram", () => {
-    assert.equal(findDiagram(db, "N.C."), null);
-    assert.equal(findDiagram(db, "(2x)"), null);
+test("a slash chord puts its bass lowest", () => {
+    const tuning = db.instruments.guitar.tuning;
+    const semitone = { G: 7, "F#": 6, D: 2, B: 11, C: 0, E: 4 };
+    for (const name of ["Am7/G", "D7/F#", "Em7/D", "C/B", "Dm7/C", "A7/E"]) {
+        for (const shape of findChord(db, name).shapes) {
+            const lowest = shape.frets.findIndex((fret) => fret >= 0);
+            assert.equal((tuning[lowest] + shape.frets[lowest]) % 12, semitone[name.split("/")[1]], name);
+        }
+    }
+});
+
+test("a slash chord on an instrument without a bass string names the missing bass", () => {
+    const found = findChord(db, "Am7/G", "ukulele");
+    assert.deepEqual([found.name, found.bass], ["Am7", "G"]);
 });

@@ -26,7 +26,7 @@ _Avoid_: songbook (except in reader-facing UI text, where online sources are cal
 _Avoid_: song group (the code name), entry
 
 **Version**: One source's rendering of a song, parsed from one ChordPro file.
-_Avoid_: variant (that word is for chord diagram fingerings)
+_Avoid_: variant
 
 **Default version**: The version from the highest-priority source that has the song, which opens when the reader has no earlier pick.
 
@@ -51,7 +51,14 @@ _Avoid_: source filter (code name), tags
 
 **Czech order**: The sort order of songs, in which č ř š ž and ch are separate letters after c r s z h and other accents only break ties.
 
-**Chord diagram**: A drawing of a guitar fingering for a chord used in a song, taken from the chord database.
+**Chord library**: The chord shapes of each instrument (`chords/*.toml`) and the spellings that name the same chord (`chords/aliases.toml`), built into `web/chords.json`.
+
+**Shape**: One way to finger a chord on an instrument: the fret and finger on each string. A chord in the chord library has up to four shapes, ordered from the one most players expect to less usual ones.
+_Avoid_: variant, voicing, fingering (in code)
+
+**Default shape**: The first shape of a chord, the one the PDF draws and the website shows first.
+
+**Chord diagram**: A drawing of a shape of a chord used in a song.
 
 **Czech notation**: Note names in which H is the English B and B is B flat. Own songs use English notes; scrapers and the chord sheet helper convert Czech notation to them.
 
@@ -89,4 +96,4 @@ _Avoid_: listener, slave
 
 - "Songbook" means the whole project, and in the UI and some code ("songbook pills", "online songbooks") also each **Source**. In code and conversation, say **Source** for the latter.
 - "Key" means a **Version key** in matching and overrides, but the musical key of a song in version data (next to `capo`) (unconfirmed).
-- "Version" is the domain term; chord database entries also have "variants", which are alternative fingerings, not versions.
+- "Version" is the domain term for a song; the different fingerings of a chord are **Shapes**, not versions or variants.

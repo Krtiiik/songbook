@@ -1,0 +1,39 @@
+# Other spellings of chord suffixes, mapped to the suffixes used in guitar.toml and ukulele.toml.
+#
+# Czech songbooks write `maj` alone for maj7, mean the four-note grip by `dim`, write `7+` for maj7 (but `+7`
+# is aug7) and put added notes after a slash (Esus4/7, F#mi7/5b). A part after the slash that is not a note
+# is added to the suffix before these are applied. Note names (H, Bb, A#) are handled by the lookup.
+
+# The start of a suffix that is replaced first: Ami7 -> Am7, C-7 -> Cm7
+[prefixes]
+min = "m"
+mi = "m"
+"-" = "m"
+
+# Whole suffixes, after the prefixes
+[suffixes]
+maj = "maj7"
+"7maj" = "maj7"
+"7+" = "maj7"
+M7 = "maj7"
+"Δ" = "maj7"
+"Δ7" = "maj7"
+"m7+" = "mmaj7"
+"m7maj" = "mmaj7"
+"+" = "aug"
+"+7" = "aug7"
+"7#5" = "aug7"
+dim = "dim7"
+"°" = "dim7"
+"°7" = "dim7"
+"ø" = "m7b5"
+"ø7" = "m7b5"
+sus = "sus4"
+"4" = "sus4"
+"2" = "sus2"
+add2 = "add9"
+"sus4/7" = "7sus4"
+"7/9" = "9"
+"m7/5b" = "m7b5"
+"7/5b" = "7b5"
+"7/5+" = "aug7"
