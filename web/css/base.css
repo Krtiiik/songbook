@@ -884,7 +884,7 @@ body[data-view="song"]::after {
 }
 
 .chord-diagram {
-  width: 110px;
+  width: 120px; /* the 132px drawing overflows only into the empty sides beside its grid */
 
   text-align: center;
   display: flex;

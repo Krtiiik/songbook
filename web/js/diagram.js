@@ -1,15 +1,16 @@
 // Chord diagram drawing --------------------------------------------------------
 // One shape as SVG markup, in the same layout as the PDF (`diagram` in pdf/songbook.typ):
 // strings upright from the lowest on the left, a thick nut at the first fret, × and ○ above
-// muted and open strings, "N fr" beside the first fret when the shape is higher up the neck.
+// muted and open strings, the fret number beside the first fret when the shape is higher up the neck.
 // Colors come from CSS (.chord-diagram in base.css), so the drawing follows the theme.
 
 const STRING_GAP = 16; // px between strings
 const FRET_GAP = 22; // px between frets
 const DOT = 13; // px, diameter of a fingered note
 const TOP = 22; // px above the nut for × and ○
-const SIDE = 12; // px left of the lowest string
-const LABEL = 30; // px right of the highest string, for "N fr"
+// px on each side of the grid; the right one holds the fret number. Equal sides keep the grid in the
+// middle of the drawing, so the chord name centred below it sits under the grid.
+const SIDE = 26;
 const MIN_FRETS = 4; // frets a diagram shows at least
 
 /** SVG markup of a shape (frets absolute, -1 muted, 0 open); finger numbers only when asked. */
@@ -17,7 +18,7 @@ export function diagramSvg(shape, { fingers = false } = {}) {
     const strings = shape.frets.length;
     const relative = (fret) => (fret <= 0 ? fret : fret - shape.position + 1);
     const rows = Math.max(MIN_FRETS, ...shape.frets.map(relative));
-    const width = SIDE + (strings - 1) * STRING_GAP + LABEL;
+    const width = 2 * SIDE + (strings - 1) * STRING_GAP;
     const height = TOP + rows * FRET_GAP + 4;
     const x = (string) => SIDE + string * STRING_GAP;
     const y = (fret) => TOP + (fret - 0.5) * FRET_GAP; // middle of a fret
@@ -31,7 +32,8 @@ export function diagramSvg(shape, { fingers = false } = {}) {
         parts.push(`<line class="fret${nut}" x1="${x(0)}" y1="${TOP + j * FRET_GAP}" x2="${x(strings - 1)}" y2="${TOP + j * FRET_GAP}"/>`);
     }
     if (shape.position > 1) {
-        parts.push(`<text class="position" x="${x(strings - 1) + 8}" y="${y(1) + 4}">${shape.position} fr</text>`);
+        // Past the end of a barre on the first fret
+        parts.push(`<text class="position" x="${x(strings - 1) + DOT / 2 + 4}" y="${y(1) + 4}">${shape.position}</text>`);
     }
     for (const [fret, from, to] of shape.barres ?? []) {
         parts.push(`<rect class="dot" x="${x(from) - DOT / 2}" y="${y(relative(fret)) - DOT / 2}" width="${x(to) - x(from) + DOT}" height="${DOT}" rx="${DOT / 2}"/>`);

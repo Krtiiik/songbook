@@ -220,7 +220,7 @@
         at(0pt, ytop + j * sy, line(length: width, stroke: (if thick { 2.2pt } else { 0.75pt }) + ink))
       }
       if chord.position > 1 {
-        at(width + px(5), ytop + sy * 0.5 - px(5), text(size: px(10), fill: muted)[#chord.position fr])
+        at(width + px(5), ytop + sy * 0.5 - px(5), text(size: px(10), fill: muted)[#chord.position])
       }
       for (i, fret) in chord.frets.enumerate() {
         if fret == -1 {

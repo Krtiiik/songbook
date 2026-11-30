@@ -13,13 +13,13 @@ test("a shape at the nut draws the nut and marks muted and open strings", () => 
     assert.equal(count(svg, 'class="fret nut"'), 1);
     assert.equal(count(svg, "×"), 1);
     assert.equal(count(svg, 'class="open"'), 2);
-    assert.equal(count(svg, " fr<"), 0);
+    assert.equal(count(svg, 'class="position"'), 0);
 });
 
 test("a shape higher on the neck names its first fret instead of a nut", () => {
     const svg = diagramSvg(cBarre);
     assert.equal(count(svg, "nut"), 0);
-    assert.match(svg, />3 fr</);
+    assert.match(svg, /class="position"[^>]*>3</);
 });
 
 test("a ukulele shape has four strings", () => {
