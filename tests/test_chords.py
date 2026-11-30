@@ -65,6 +65,13 @@ class LibraryTest(unittest.TestCase):
         self.assertEqual(chords.OUTPUT.read_text(encoding="utf-8"), chords.dumps(chords.build()),
                          "run `uv run bin/chords.py` after changing chords/")
 
+    def test_every_shape_has_only_notes_of_its_chord(self):
+        for name, instrument in chords.build()["instruments"].items():
+            for chord, shapes in instrument["chords"].items():
+                for shape in shapes:
+                    problems = chords.shape_problems(chord, shape["frets"], instrument["tuning"], instrument["slashBass"])
+                    self.assertEqual(problems, [], f"{name} {chord} {chords.format_shape(shape['frets'], None)}")
+
     def test_every_chord_of_own_songs_has_a_guitar_shape(self):
         for song in SONGS.glob("*.cho"):
             for chord in set(re.findall(r"\[([^\]]+)\]", song.read_text(encoding="utf-8"))):

@@ -12,10 +12,20 @@
     ],
     "frets": [
         ["guitar", "Am", [-1, 0, 2, 2, 1, 0], null],
+        ["guitar", "F", [1, 3, 3, 2, 1, 1], null],
+        ["guitar", "Bm", [-1, 2, 4, 4, 3, 2], null],
+        ["guitar", "C#m", [-1, 4, 6, 6, 5, 4], null],
+        ["guitar", "Cmaj7", [-1, 3, 2, 0, 0, 0], null],
+        ["guitar", "Em7", [0, 2, 2, 0, 3, 0], null],
+        ["guitar", "Gm", [3, 5, 5, 3, 3, 3], null],
+        ["guitar", "D/F#", [2, 0, 0, 2, 3, 2], null],
+        ["guitar", "G/B", [-1, 2, 0, 0, 0, 3], null],
+        ["guitar", "Em7/D", [-1, -1, 0, 0, 3, 0], null],
         ["guitar", "Am7/G", [3, 0, 2, 0, 1, 0], null],
         ["guitar", "D7/F#", [2, -1, 0, 2, 1, 2], null],
         ["guitar", "Em7add11", [0, 0, 0, 0, 0, 0], null],
         ["ukulele", "C", [0, 0, 0, 3], null],
+        ["ukulele", "Dsus2", [2, 2, 0, 0], null],
         ["ukulele", "G/B", [0, 2, 3, 2], "B"]
     ],
     "none": ["N.C.", "(2x)", "x", "2x", "rec", "Xm"]
