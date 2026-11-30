@@ -41,8 +41,6 @@
   --accent-grid: var(--comment);
   --accent-comment: var(--comment);
 
-  /* Chord diagrams are drawn black on transparent; a filter adapts them to the theme */
-  --diagram-filter: none;
 
   /* Tuner */
   --listening: #b3261e;
@@ -74,7 +72,6 @@
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
   --scrim: rgba(0, 0, 0, 0.6);
 
-  --diagram-filter: invert(80%);
 
   --listening: #ff8a80;
   --listening-soft: #3a1f1c;

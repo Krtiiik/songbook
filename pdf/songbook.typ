@@ -241,6 +241,8 @@
         ))
       }
     }),
+    // A slash chord whose bass no string can take shows the plain chord (chord_diagram() in bin/pdf.py)
+    ..if chord.bass != none { (text(size: px(10), fill: muted)[bez basu #chord.bass],) } else { () },
   ))
 }
 

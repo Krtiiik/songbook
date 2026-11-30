@@ -4,6 +4,7 @@
 // A shape has absolute frets per string from the lowest (-1 muted, 0 open), fingers, barres as
 // [fret, from string, to string] and the fret the diagram starts at.
 
+import { diagramSvg } from "./diagram.js";
 import { noteSemitone, parseChord } from "./transpose.js";
 
 const DIAGRAM_FRETS = 4; // frets a diagram shows; a shape fits in them
@@ -96,60 +97,26 @@ export function findChord(db, chordName, instrument = "guitar") {
 
 // Drawing ---------------------------------------------------------------------
 
-// The default shape in SVGuitar's format (string 6 is the low E, frets counted from the position)
-function svguitarChord(shape) {
-    const strings = shape.frets.length;
-    const relative = (fret) => (fret <= 0 ? fret : fret - shape.position + 1);
-    return {
-        fingers: shape.frets.map((fret, i) => [strings - i, fret < 0 ? "x" : relative(fret)]),
-        barres: (shape.barres ?? []).map(([fret, from, to]) => ({
-            fret: relative(fret), fromString: strings - from, toString: strings - to,
-        })),
-        position: shape.position,
-    };
-}
-
-function drawDiagram(container, chordName) {
+function diagramOf(chordName) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "chord-diagram";
     const chord = findChord(chordDb, chordName);
-    if (!chord) {
-        container.append(Object.assign(document.createElement("div"), {
-            className: "chord-diagram-missing",
-            textContent: "?",
-        }));
-        return;
+    if (chord) {
+        wrapper.insertAdjacentHTML("beforeend", diagramSvg(chord.shapes[0], { fingers: true }));
+    } else {
+        wrapper.append(Object.assign(document.createElement("div"), { className: "chord-diagram-missing", textContent: "?" }));
     }
 
-    new svguitar.SVGuitarChord(container)
-        .chord(svguitarChord(chord.shapes[0]))
-        .configure({
-            frets: 4,
-            tuning: ["E", "A", "D", "G", "B", "e"],
-            fretLabelPosition: "right",
-            fixedDiagramPosition: true,
-            showFretMarkers: true,
-            fingerSize: 0.9,
-            barreChordRadius: 0.6,
-            sidePadding: 0.2,
-            tuningsFontSize: 25,
-        })
-        .draw();
+    wrapper.append(Object.assign(document.createElement("div"), { className: "chord-diagram-label", textContent: chordName }));
+    if (chord?.bass) {
+        // The shape is the plain chord: no string can take the bass
+        wrapper.append(Object.assign(document.createElement("div"), { className: "chord-diagram-note", textContent: `bez basu ${chord.bass}` }));
+    }
+    return wrapper;
 }
 
 /** Fill the box with diagrams of the given chords (as currently displayed, i.e. transposed). */
 export async function renderChordDiagrams(box, chordNames) {
     await loadChordDb();
-    box.replaceChildren();
-
-    for (const name of chordNames) {
-        const wrapper = document.createElement("div");
-        wrapper.className = "chord-diagram";
-        drawDiagram(wrapper, name);
-
-        const label = document.createElement("div");
-        label.className = "chord-diagram-label";
-        label.textContent = name;
-        wrapper.append(label);
-
-        box.append(wrapper);
-    }
+    box.replaceChildren(...chordNames.map(diagramOf));
 }
