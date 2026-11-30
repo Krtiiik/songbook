@@ -42,6 +42,11 @@ class Tuner {
         if (this.audio || this.pending === this.generation) return;
         const generation = this.generation;
         this.pending = generation;
+        // Made and resumed now, while the tap that opened the tuner still counts as a user
+        // gesture: made after the permission prompt, phone browsers keep it suspended and
+        // the analyser hears only silence
+        const context = new AudioContext();
+        context.resume().catch(() => {});
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
                 // Browser voice processing treats a held note as noise and fades it out
@@ -50,9 +55,9 @@ class Tuner {
             if (generation !== this.generation) {
                 // Left the tuner before the reader answered the permission prompt
                 stream.getTracks().forEach((track) => track.stop());
+                context.close().catch(() => {});
                 return;
             }
-            const context = new AudioContext();
             const analyser = context.createAnalyser();
             analyser.fftSize = SETTINGS.fftSize;
             context.createMediaStreamSource(stream).connect(analyser);
@@ -62,6 +67,7 @@ class Tuner {
             this.onUpdate({ listening: true, target: null });
         } catch (error) {
             console.error("Unable to start tuner:", error);
+            context.close().catch(() => {});
             this.pending = null;
             this.onUpdate({ listening: false, target: null });
         }
