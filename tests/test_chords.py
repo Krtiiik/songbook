@@ -36,6 +36,10 @@ class LookupTest(unittest.TestCase):
                 bass = chords.note_semitone(name.split("/")[1])
                 self.assertEqual((tuning[lowest] + shape["frets"][lowest]) % 12, bass, f"{name} {shape['frets']}")
 
+    def test_muted_strings_below_the_bass_do_not_limit_its_reach(self):
+        shape = {"frets": [3, 6, 7, 7, -1, -1], "position": 6}
+        self.assertEqual(chords.derive_slash(shape, 5, [4, 9, 2, 7, 11, 4])["frets"], [-1, 8, 7, 7, -1, -1])
+
     def test_slash_chord_on_an_instrument_without_bass_names_the_missing_bass(self):
         found = chords.lookup("Am7/G", "ukulele")
         self.assertEqual((found["name"], found["bass"]), ("Am7", "G"))

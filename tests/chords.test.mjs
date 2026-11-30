@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { findChord } from "../web/js/chords.js";
+import { deriveSlash, findChord } from "../web/js/chords.js";
 
 const db = JSON.parse(readFileSync(new URL("../web/chords.json", import.meta.url), "utf8"));
 const cases = JSON.parse(readFileSync(new URL("./chord_cases.json", import.meta.url), "utf8"));
@@ -37,4 +37,9 @@ test("a slash chord puts its bass lowest", () => {
 test("a slash chord on an instrument without a bass string names the missing bass", () => {
     const found = findChord(db, "Am7/G", "ukulele");
     assert.deepEqual([found.name, found.bass], ["Am7", "G"]);
+});
+
+test("muted strings below the bass do not limit its reach", () => {
+    const shape = { frets: [3, 6, 7, 7, -1, -1], position: 6 };
+    assert.deepEqual(deriveSlash(shape, 5, [4, 9, 2, 7, 11, 4]).frets, [-1, 8, 7, 7, -1, -1]);
 });

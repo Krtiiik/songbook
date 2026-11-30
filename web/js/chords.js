@@ -46,9 +46,9 @@ export function deriveSlash(shape, bass, tuning) {
     const frets = shape.frets;
     const lowest = frets.findIndex((fret) => fret >= 0);
     if (lowest >= 0 && (tuning[lowest] + frets[lowest]) % 12 === bass) return shape; // the bass already sounds lowest
-    const others = frets.filter((fret) => fret > 0);
     for (let string = 0; string < Math.min(SLASH_STRINGS, frets.length); string++) {
         const fret = (((bass - tuning[string]) % 12) + 12) % 12;
+        const others = frets.slice(string + 1).filter((f) => f > 0); // strings below the bass are muted
         const reach = fret > 0 ? [...others, fret] : others;
         if (reach.length > 0 && Math.max(...reach) - Math.min(...reach) >= DIAGRAM_FRETS) continue;
         if (shape.position === 1 && fret > DIAGRAM_FRETS) continue; // a shape at the nut stays there

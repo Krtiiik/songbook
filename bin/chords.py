@@ -188,9 +188,9 @@ def derive_slash(shape: dict, bass: int, tuning: list[int]) -> dict | None:
     sounding = [i for i, fret in enumerate(frets) if fret >= 0]
     if sounding and (tuning[sounding[0]] + frets[sounding[0]]) % 12 == bass:
         return shape  # the bass already sounds lowest
-    others = [fret for fret in frets if fret > 0]
     for string in range(min(SLASH_STRINGS, len(frets))):
         fret = (bass - tuning[string]) % 12
+        others = [f for f in frets[string + 1:] if f > 0]  # strings below the bass are muted
         reach = others + [fret] if fret > 0 else others
         if reach and max(reach) - min(reach) >= DIAGRAM_FRETS or shape["position"] == 1 and fret > DIAGRAM_FRETS:
             continue
