@@ -72,11 +72,16 @@ class LibraryTest(unittest.TestCase):
                     problems = chords.shape_problems(chord, shape["frets"], instrument["tuning"], instrument["slashBass"])
                     self.assertEqual(problems, [], f"{name} {chord} {chords.format_shape(shape['frets'], None)}")
 
-    def test_every_chord_of_own_songs_has_a_guitar_shape(self):
+    def test_every_chord_of_own_songs_has_a_shape_for_every_instrument(self):
         for song in SONGS.glob("*.cho"):
             for chord in set(re.findall(r"\[([^\]]+)\]", song.read_text(encoding="utf-8"))):
                 if chords.CHORD.match(chord):
-                    self.assertIsNotNone(chords.lookup(chord), f"{song.name}: {chord}")
+                    for instrument in chords.INSTRUMENTS:
+                        self.assertIsNotNone(chords.lookup(chord, instrument), f"{song.name}: {chord} ({instrument})")
+
+    def test_rare_chords_from_the_sources_have_ukulele_shapes(self):
+        for name in ["Cm13", "Em7add11", "D9sus2", "A6sus2", "Am13"]:
+            self.assertEqual(chords.lookup(name, "ukulele")["name"], name)
 
 
 if __name__ == "__main__":
