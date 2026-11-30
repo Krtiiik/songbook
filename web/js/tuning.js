@@ -88,6 +88,18 @@ export function noteParts(name) {
 }
 
 /**
+ * Returns the name of the microphone the tuner listens to, from its track label, without
+ * the "Default - " prefix and the USB "(vendor:product)" ids that Chrome adds. The browser
+ * remembers a microphone per site, so the name shows when a silent one was picked.
+ */
+export function microphoneName(label) {
+    return (label ?? "")
+        .replace(/^(Default|Communications) - /, "")
+        .replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i, "")
+        .trim();
+}
+
+/**
  * The readings of the last few seconds, for the pitch trace. Readings form runs: a run
  * ends when the target note changes or no reading came for a while, so the line breaks there.
  */

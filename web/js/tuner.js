@@ -5,7 +5,7 @@
 
 import { detectPitch, PitchStabilizer } from "./pitch.js";
 import * as settings from "./settings.js";
-import { closeness, findTarget, instrumentStrings, INSTRUMENTS, noteParts, pegDirection, PitchTrace, TUNING } from "./tuning.js";
+import { closeness, findTarget, instrumentStrings, INSTRUMENTS, microphoneName, noteParts, pegDirection, PitchTrace, TUNING } from "./tuning.js";
 
 const SETTINGS = {
     fftSize: 4096, // samples; several periods of the lowest bass string
@@ -28,6 +28,7 @@ class Tuner {
         this.lockedString = null;
         this.stabilizer = new PitchStabilizer();
         this.audio = null;
+        this.microphone = ""; // name of the microphone listened to, so a silent one can be spotted
         // Bumped by stop(), so a start() still waiting for the microphone can tell it was cancelled
         this.generation = 0;
         this.pending = null; // the generation a start() is waiting in
@@ -63,6 +64,7 @@ class Tuner {
             context.createMediaStreamSource(stream).connect(analyser);
             this.stabilizer.reset();
             this.audio = { stream, context, analyser, buffer: new Float32Array(analyser.fftSize) };
+            this.microphone = microphoneName(stream.getAudioTracks()[0]?.label);
             this.timer = setInterval(() => this.analyze(), SETTINGS.analyzeIntervalMs);
             this.onUpdate({ listening: true, target: null });
         } catch (error) {
@@ -209,6 +211,8 @@ const hint = document.getElementById("tuner-hint");
 const canvas = document.getElementById("tuner-trace");
 const stringRow = document.getElementById("tuner-strings");
 const status = document.getElementById("tuner-status");
+const statusState = status.querySelector(".state");
+const statusMicrophone = status.querySelector(".microphone");
 
 const HINTS = {
     strings: { tighten: "Přitáhni", loosen: "Povol", none: "Naladěno" },
@@ -253,9 +257,11 @@ export function setupTuner() {
             chip.setAttribute("aria-pressed", String(tuner.lockedString === index));
         }
         const locked = tuner.strings[tuner.lockedString];
-        status.lastElementChild.textContent = !listening
+        statusState.textContent = !listening
             ? "Mikrofon je vypnutý"
             : locked ? `Poslouchám jen strunu ${locked.name.replace("#", "♯")}` : "Poslouchám";
+        statusMicrophone.textContent = listening ? tuner.microphone : "";
+        statusMicrophone.title = statusMicrophone.textContent;
     }
 
     function update({ listening: nowListening, target }) {

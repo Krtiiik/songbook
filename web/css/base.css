@@ -1173,6 +1173,23 @@ button.chord-diagram {
   color: var(--listening);
 }
 
+/* A long device name is cut, so the listening state stays on one line */
+#tuner-status .state {
+  flex-shrink: 0;
+}
+
+#tuner-status .microphone {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--comment);
+}
+
+#tuner-status .microphone:not(:empty)::before {
+  content: "· ";
+}
+
 /* Settings modal *************************************************************/
 
 #settings-dialog {

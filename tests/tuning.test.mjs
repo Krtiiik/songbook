@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
-    closeness, findTarget, instrumentStrings, noteFrequency, noteParts, pegDirection, PitchTrace, TUNING,
+    closeness, findTarget, instrumentStrings, microphoneName, noteFrequency, noteParts, pegDirection, PitchTrace, TUNING,
 } from "../web/js/tuning.js";
 
 const guitar = instrumentStrings("guitar");
@@ -75,4 +75,16 @@ test("runs that left the trace are dropped", () => {
     trace.push(0, "E2", 0);
     trace.push(5000, "A2", 0);
     assert.deepEqual(trace.visible(5000).map((run) => run.name), ["A2"]);
+});
+
+test("a microphone name drops the browser's default prefix and USB ids", () => {
+    assert.equal(microphoneName("Default - Microphone (Realtek(R) Audio)"), "Microphone (Realtek(R) Audio)");
+    assert.equal(microphoneName("Communications - Headset (Jabra Evolve 20)"), "Headset (Jabra Evolve 20)");
+    assert.equal(microphoneName("USB Audio Device (046d:0825)"), "USB Audio Device");
+    assert.equal(microphoneName("iPhone Microphone"), "iPhone Microphone");
+});
+
+test("a microphone without a label has no name", () => {
+    assert.equal(microphoneName(""), "");
+    assert.equal(microphoneName(undefined), "");
 });
