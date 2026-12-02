@@ -8,6 +8,7 @@
 ## Git commits
 
 - Summary line: use Conventional Commits prefixes (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, `test:`, ...) followed by a short imperative description, e.g. `feat: add team distribution solver`.
+- Song commits (`songs/*.cho`, `songs/.overrides.toml`): use `song:`, not `feat:` or `fix:`. A new song is `song: <Artist> - <Title>`, e.g. `song: Jelen - Magdaléna`. A change to an existing song adds what changed, e.g. `song: ČJNP - Rozmnožovací soustava repeating intro and outro`.
 - Commit scopes: do not add a parenthesised scope after the type; name the area in the description instead, e.g. `fix: handle empty input in parser`.
 - Avoid vague messages ("fix stuff", "update files"); the summary should say what changed.
 - Add a body (after a blank line) only when the reason for the change is not obvious from the summary. Explain why, not what; the diff shows what.
